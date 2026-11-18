@@ -1,0 +1,41 @@
+/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number}
+ */
+
+var search = function (nums, target) {
+  let curStart = 0,
+    curEnd = nums.length - 1;
+  let middle = Math.floor((curStart + curEnd) / 2);
+  while (middle <= curEnd && middle >= curStart) {
+    if (target === nums[middle]) return middle;
+
+    if (target > nums[middle]) {
+      curStart = middle + 1;
+    } else {
+      curEnd = middle - 1;
+    }
+    middle = Math.floor((curStart + curEnd) / 2);
+  }
+  return -1;
+};
+const a0 = search([0, 1, 2, 3, 4], -1);
+const a1 = search([0, 1, 2, 3, 4], 0);
+const a2 = search([0, 1, 2, 3, 4], 1.5);
+const a3 = search([0, 1, 2, 3, 4], 2);
+const a4 = search([0, 1, 2, 3, 4], 3);
+const a5 = search([0, 1, 2, 3, 4], 4);
+const a6 = search([0, 1, 2, 3, 4], 5);
+console.log(a1,a2,a3,a4,a5)
+console.log(a0);
+console.log(a6);
+
+const b0 = search([0, 1, 2, 3], -1);
+const b1 = search([0, 1, 2, 3], 0);
+const b2 = search([0, 1, 2, 3], 1);
+const b3 = search([0, 1, 2, 3], 2);
+const b4 = search([0, 1, 2, 3], 3);
+const b5 = search([0, 1, 2, 3], 4);
+console.log(b1, b2, b3, b4, b5);
+console.log(b0);
