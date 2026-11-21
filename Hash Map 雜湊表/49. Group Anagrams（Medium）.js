@@ -1,4 +1,17 @@
 /**
+ * 【題目】
+ * 給一個字串陣列，把互為 anagram（字母組成相同、只是順序不同）的字串分到同一組。
+ * 組的順序與組內順序不限。
+ *
+ * 【測資】
+ * strs = ["eat", "tea", "tan", "ate", "nat", "bat"]
+ *      → [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+ * strs = [""]              → [[""]]
+ * strs = ["a"]             → [["a"]]
+ * strs = ["ab", "ba", "abc"] → [["ab", "ba"], ["abc"]]
+ */
+
+/**
  * @param {string[]} strs
  * @return {string[][]}
  */

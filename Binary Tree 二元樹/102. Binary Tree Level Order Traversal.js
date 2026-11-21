@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 把二元樹一層一層由上到下、由左到右走過，回傳每一層的節點值（每層一個陣列）。
+ *
+ * 【測資】
+ * root = [3, 9, 20, null, null, 15, 7]    → [[3], [9, 20], [15, 7]]
+ * root = [1]                              → [[1]]
+ * root = []                               → []
+ * root = [1, 2, null, 3]                  → [[1], [2], [3]]
+ * （樹以 level-order 陣列表示，null 代表沒有節點）
+ */
+
+/**
  * Definition for a binary tree node.
  * function TreeNode(val, left, right) {
  *     this.val = (val===undefined ? 0 : val)

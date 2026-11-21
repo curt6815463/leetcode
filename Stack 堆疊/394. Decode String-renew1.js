@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 解碼字串。規則為 k[內容]，代表中括號裡的內容重複 k 次；可以巢狀，k 可能是多位數。
+ *
+ * 【測資】
+ * s = "3[a]2[bc]"        → "aaabcbc"
+ * s = "3[a2[c]]"         → "accaccacc"     （巢狀）
+ * s = "2[abc]3[cd]ef"    → "abcabccdcdef"
+ * s = "10[a]"            → "aaaaaaaaaa"    （多位數）
+ * s = "abc"              → "abc"
+ */
+
+/**
  * @param {string} s
  * @return {string}
  */

@@ -1,4 +1,15 @@
 /**
+ * 【題目】
+ * 判斷字串是否為回文：只看英文字母和數字，忽略大小寫與其他符號，正著讀和反著讀要一樣。
+ *
+ * 【測資】
+ * s = "A man, a plan, a canal: Panama"    → true
+ * s = "race a car"                        → false
+ * s = " "                                 → true   （沒有任何字母數字）
+ * s = "0P"                                → false
+ */
+
+/**
  * @param {string} s
  * @return {boolean}
  */

@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 在由小到大排序、元素不重複的陣列中找 target。
+ * 找到回傳索引；找不到則回傳「它應該被插入的位置」。要求時間複雜度 O(log n)。
+ *
+ * 【測資】
+ * nums = [1, 3, 5, 6], target = 5    → 2
+ * nums = [1, 3, 5, 6], target = 2    → 1
+ * nums = [1, 3, 5, 6], target = 7    → 4   （插在最後面）
+ * nums = [1, 3, 5, 6], target = 0    → 0   （插在最前面）
+ */
+
+/**
  * @param {number[]} nums
  * @param {number} target
  * @return {number}

@@ -1,4 +1,17 @@
 /**
+ * 【題目】
+ * 一個由小到大排序、元素不重複的陣列被旋轉過，在裡面找 target。
+ * 找到回傳索引，找不到回傳 -1。要求時間複雜度 O(log n)。
+ *
+ * 【測資】
+ * nums = [4, 5, 6, 7, 0, 1, 2], target = 0    → 4
+ * nums = [4, 5, 6, 7, 0, 1, 2], target = 3    → -1
+ * nums = [1], target = 0                      → -1
+ * nums = [1, 3], target = 3                   → 1   （沒有旋轉）
+ * nums = [3, 1], target = 1                   → 1
+ */
+
+/**
  * @param {number[]} nums
  * @param {number} target
  * @return {number}

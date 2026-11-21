@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 在由小到大排序、元素不重複的陣列中找 target。
+ * 找到回傳索引，找不到回傳 -1。要求時間複雜度 O(log n)。
+ *
+ * 【測資】
+ * nums = [-1, 0, 3, 5, 9, 12], target = 9    → 4
+ * nums = [-1, 0, 3, 5, 9, 12], target = 2    → -1
+ * nums = [5], target = 5                     → 0
+ * nums = [5], target = -5                    → -1
+ */
+
+/**
  * @param {number[]} nums
  * @param {number} target
  * @return {number}

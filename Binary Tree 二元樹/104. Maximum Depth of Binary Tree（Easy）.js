@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 求二元樹的最大深度，也就是從根節點走到最遠葉節點，路徑上的節點數。
+ *
+ * 【測資】
+ * root = [3, 9, 20, null, null, 15, 7]    → 3
+ * root = [1, null, 2]                     → 2
+ * root = [1]                              → 1
+ * root = []                               → 0
+ * （樹以 level-order 陣列表示，null 代表沒有節點）
+ */
+
+/**
  * Definition for a binary tree node.
  * function TreeNode(val, left, right) {
  *     this.val = (val===undefined ? 0 : val)

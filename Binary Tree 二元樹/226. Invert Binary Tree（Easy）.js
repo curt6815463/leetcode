@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 把二元樹左右翻轉（每個節點的左右子樹互換），回傳根節點。
+ *
+ * 【測資】
+ * root = [4, 2, 7, 1, 3, 6, 9]    → [4, 7, 2, 9, 6, 3, 1]
+ * root = [2, 1, 3]                → [2, 3, 1]
+ * root = [1]                      → [1]
+ * root = []                       → []
+ * （樹以 level-order 陣列表示，null 代表沒有節點）
+ */
+
+/**
  * Definition for a binary tree node.
  * function TreeNode(val, left, right) {
  *     this.val = (val===undefined ? 0 : val)

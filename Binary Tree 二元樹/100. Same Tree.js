@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 給兩棵二元樹 p 和 q，判斷它們是否完全相同（結構一樣，且每個對應節點的值也一樣）。
+ *
+ * 【測資】
+ * p = [1, 2, 3], q = [1, 2, 3]       → true
+ * p = [1, 2],    q = [1, null, 2]    → false  （結構不同）
+ * p = [1, 2, 1], q = [1, 1, 2]       → false  （值不同）
+ * p = [],        q = []              → true
+ * （樹以 level-order 陣列表示，null 代表沒有節點）
+ */
+
+/**
  * Definition for a binary tree node.
  * function TreeNode(val, left, right) {
  *     this.val = (val===undefined ? 0 : val)

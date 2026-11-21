@@ -1,4 +1,16 @@
 /**
+ * 【題目】
+ * 判斷一棵二元樹是否左右對稱（以根節點為中心線，左右兩邊互為鏡像）。
+ *
+ * 【測資】
+ * root = [1, 2, 2, 3, 4, 4, 3]          → true
+ * root = [1, 2, 2, null, 3, null, 3]    → false
+ * root = [1]                            → true
+ * root = [1, 2, 3]                      → false
+ * （樹以 level-order 陣列表示，null 代表沒有節點）
+ */
+
+/**
  * Definition for a binary tree node.
  * function TreeNode(val, left, right) {
  *     this.val = (val===undefined ? 0 : val)
