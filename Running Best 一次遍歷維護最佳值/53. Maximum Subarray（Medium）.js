@@ -18,7 +18,7 @@ var maxSubArray = function (nums) {
   let leftPartSum = nums[0]
   for (let j = 1; j < nums.length; j++) {
 
-    if (leftPartSum < 0 && nums[j] > leftPartSum) {
+    if (leftPartSum < 0) {
       leftPartSum = nums[j];
       if (leftPartSum > maxSub) maxSub = leftPartSum;
       continue
