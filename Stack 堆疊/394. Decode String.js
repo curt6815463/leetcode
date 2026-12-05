@@ -8,6 +8,8 @@
  * s = "2[abc]3[cd]ef"    → "abcabccdcdef"
  * s = "10[a]"            → "aaaaaaaaaa"    （多位數）
  * s = "abc"              → "abc"
+ *
+ * 【標籤】#medium #堆疊 #雙堆疊 #巢狀括號
  */
 
 /**

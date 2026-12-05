@@ -9,6 +9,8 @@
  * nums = [1, 2, 3]                → 3
  * nums = [5]                      → 5     （只有一間）
  * nums = [2, 1, 1, 2]             → 3     （頭尾的 2 相鄰，不能拿到 4）
+ *
+ * 【標籤】#動態規劃 #一維dp
  */
 
 const robRange = (nums, start, end) => {

@@ -7,6 +7,8 @@
  * s = "race a car"                        → false
  * s = " "                                 → true   （沒有任何字母數字）
  * s = "0P"                                → false
+ *
+ * 【標籤】#easy #雙指針 #左右指針
  */
 
 /**

@@ -1,0 +1,183 @@
+<title>刷題報告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal study log
+   IDEA a workbook index: every hashtag is a tab, its length is how much you've practised it
+   PICTURE the tag bars, each split by difficulty, clicking one filters the problem list
+   COLOUR oxford blue band, white panels, easy teal / medium amber / hard magenta
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT laptop: blue band with title and figures, tag bars full width, list below; phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--panel:light-dark(#f4f6fb,#0f1a38);--ink:light-dark(#0e1833,#e8ecf6);--soft:light-dark(#5a6684,#9aa6c4);--line:light-dark(#dfe4ef,#1f2b4d);--easy:#1f9e89;--medium:#e89a00;--hard:#e0115f;--none:light-dark(#b8c0d4,#46557a);--sel:light-dark(#0b1f4b,#e8ecf6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,48px))}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font:700 clamp(34px,5vw,48px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:#b9c4e0;margin:8px 0 0;font-size:15px}
+.figs{display:flex;flex-wrap:wrap;gap:28px}
+.fig b{display:block;font:700 34px/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:#b9c4e0;white-space:nowrap}
+.fig i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:1px}
+h2{font:700 24px/1.2 "Red Hat Display",sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin-bottom:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));column-gap:48px;row-gap:2px}
+.bar{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 2.2em;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:40px}
+.bar:hover{background:var(--panel)}
+.bar:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.bar[aria-pressed=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--sel)}
+.bar .name{font-weight:600;overflow-wrap:anywhere}
+.track{display:flex;height:16px;border-radius:3px;overflow:hidden}
+.track span{height:100%}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.list{background:var(--panel)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.tools input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:min(100%,280px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--soft)}
+.chip.on{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.clear{font:inherit;font-size:14px;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:6px}
+.count{color:var(--soft);font-size:14px;margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--bg);border-radius:8px;overflow:hidden}
+th{font-size:13px;font-weight:600;color:var(--soft);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+td.date{white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}
+.t{font-weight:500}
+.folder{display:block;font-size:13px;color:var(--soft)}
+.ver{font-size:13px;color:var(--soft);white-space:nowrap}
+.diff{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px;color:#fff;white-space:nowrap}
+.d-easy{background:var(--easy)}.d-medium{background:var(--medium)}.d-hard{background:var(--hard)}.d-none{background:var(--none)}
+.tagbtn{font:inherit;font-size:14px;background:none;border:0;padding:0 6px 0 0;color:var(--ink);cursor:pointer}
+.tagbtn:hover{text-decoration:underline}
+.tagbtn.on{color:var(--hard);font-weight:600}
+.untag{font-size:13px;color:var(--hard)}
+.empty{padding:32px;text-align:center;color:var(--soft);background:var(--bg);border-radius:8px}
+@media(max-width:700px){header .wrap{grid-template-columns:1fr}.figs{gap:20px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;gap:4px;border-bottom:1px solid var(--line)}.stack td{padding:0;border:0}.stack td.num{display:none}.bar{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 2em}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div>
+    <h1>刷題報告</h1>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>標籤</h2>
+  <p class="hint">點一個標籤篩選下方題目，可以多選（同時符合）。</p>
+  <div class="legend"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--medium)"></i>Medium</span><span><i style="background:var(--hard)"></i>Hard</span><span><i style="background:var(--none)"></i>未標難度</span></div>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<section class="band list"><div class="wrap">
+  <h2 id="listTitle">全部題目</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜尋題號或題名" aria-label="搜尋題號或題名">
+    <div class="chips" id="dchips"></div>
+    <button class="clear" id="clear" hidden>清除篩選</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>題目</th><th>難度</th><th>標籤</th><th>開始日期</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="empty" id="empty" hidden>沒有符合的題目</div>
+</div></section>
+
+<script>
+{
+const DATA = /*__DATA__*/null;
+const P = DATA.problems;
+const DIFFS = ['easy', 'medium', 'hard'];
+const DN = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+const UNTAGGED = '（未標記）';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const state = { tags: new Set(), diff: null, q: '' };
+const tagsOf = (p) => (p.tags.length ? p.tags : [UNTAGGED]);
+
+const today = new Date(DATA.generated);
+const weekAgo = new Date(today - 6 * 864e5).toISOString().slice(0, 10);
+const allTags = new Set(P.flatMap((p) => p.tags));
+const dc = (d) => P.filter((p) => p.difficulty === d).length;
+document.getElementById('sub').textContent = `${DATA.generated} 產生 · 共 ${P.reduce((n, p) => n + p.versions.length, 0)} 個解題檔`;
+document.getElementById('figs').innerHTML = [
+  [P.length, '題'],
+  [dc('easy'), 'Easy', 'var(--easy)'],
+  [dc('medium'), 'Medium', 'var(--medium)'],
+  [dc('hard'), 'Hard', 'var(--hard)'],
+  [allTags.size, '個標籤'],
+  [P.filter((p) => p.added && p.added >= weekAgo).length, '近 7 天新題'],
+].map(([n, l, c]) => `<div class="fig"><b>${n}</b><span>${c ? `<i style="background:${c}"></i>` : ''}${l}</span></div>`).join('');
+
+const counts = {};
+for (const p of P) for (const t of tagsOf(p)) {
+  counts[t] ||= { easy: 0, medium: 0, hard: 0, none: 0, total: 0 };
+  counts[t][p.difficulty || 'none']++;
+  counts[t].total++;
+}
+const order = Object.keys(counts).sort((a, b) => (a === UNTAGGED) - (b === UNTAGGED) || counts[b].total - counts[a].total || a.localeCompare(b));
+const max = Math.max(1, ...order.map((t) => counts[t].total));
+
+function drawBars() {
+  document.getElementById('bars').innerHTML = order.map((t) => {
+    const c = counts[t];
+    const segs = [...DIFFS, 'none'].filter((d) => c[d]).map((d) => `<span style="width:${(c[d] / max) * 100}%;background:var(--${d})" title="${DN[d] || '未標難度'} ${c[d]}"></span>`).join('');
+    const label = t === UNTAGGED ? t : '#' + t;
+    return `<button class="bar" data-tag="${esc(t)}" aria-pressed="${state.tags.has(t)}"><span class="name">${esc(label)}</span><span class="track">${segs}</span><span class="n">${c.total}</span></button>`;
+  }).join('');
+}
+
+function drawChips() {
+  document.getElementById('dchips').innerHTML = DIFFS.map((d) => `<button class="chip${state.diff === d ? ' on' : ''}" data-diff="${d}">${DN[d]}</button>`).join('');
+}
+
+function drawRows() {
+  const q = state.q.trim().toLowerCase();
+  const rows = P.filter((p) =>
+    [...state.tags].every((t) => tagsOf(p).includes(t)) &&
+    (!state.diff || p.difficulty === state.diff) &&
+    (!q || String(p.num).startsWith(q) || p.title.toLowerCase().includes(q)));
+  document.getElementById('rows').innerHTML = rows.map((p) => `<tr>
+    <td class="num">${p.num}</td>
+    <td data-l=""><span class="t">${p.num}. ${esc(p.title)}</span>${p.versions.length > 1 ? ` <span class="ver">${p.versions.length} 個版本</span>` : ''}<span class="folder">${esc(p.folder)}</span></td>
+    <td><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span></td>
+    <td>${p.tags.length ? p.tags.map((t) => `<button class="tagbtn${state.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('') : '<span class="untag">未標記</span>'}</td>
+    <td class="date">${p.added || ''}</td></tr>`).join('');
+  document.getElementById('empty').hidden = rows.length > 0;
+  document.getElementById('count').textContent = `${rows.length} / ${P.length} 題`;
+  const sel = [...state.tags].map((t) => (t === UNTAGGED ? t : '#' + t));
+  document.getElementById('listTitle').textContent = sel.length ? sel.join(' + ') : '全部題目';
+  document.getElementById('clear').hidden = !(state.tags.size || state.diff || state.q);
+}
+
+function render() { drawBars(); drawChips(); drawRows(); }
+
+document.addEventListener('click', (e) => {
+  const tagEl = e.target.closest('[data-tag]');
+  const diffEl = e.target.closest('[data-diff]');
+  if (tagEl) {
+    const t = tagEl.dataset.tag;
+    state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t);
+    render();
+  } else if (diffEl) {
+    state.diff = state.diff === diffEl.dataset.diff ? null : diffEl.dataset.diff;
+    render();
+  } else if (e.target.id === 'clear') {
+    state.tags.clear(); state.diff = null; state.q = '';
+    document.getElementById('q').value = '';
+    render();
+  }
+});
+document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; drawRows(); });
+render();
+}
+</script>

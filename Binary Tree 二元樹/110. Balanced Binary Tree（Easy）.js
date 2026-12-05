@@ -10,6 +10,8 @@
  * root = [1,null,2,null,3]                      → false  （根的左子樹高 0、右子樹高 2）
  * root = [1,2,2,3,null,null,3,4,null,null,4]    → false  （根的左右都高 3，但兩個 2 各自的左右高度差 2）
  * （樹以 level-order 陣列表示，null 代表沒有節點）
+ *
+ * 【標籤】#二元樹 #遞迴 #後序遍歷
  */
 
 /**

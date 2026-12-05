@@ -10,6 +10,8 @@
  * root = [1,2], targetSum = 1                                       → false  （1 不是葉子，路徑必須走到葉子）
  * root = [-2,null,-3], targetSum = -5                               → true   （-2→-3）
  * （樹以 level-order 陣列表示，null 代表沒有節點）
+ *
+ * 【標籤】#二元樹 #DFS
  */
 
 /**

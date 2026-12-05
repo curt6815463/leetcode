@@ -9,6 +9,8 @@
  * nums = [], target = 0                     → [-1, -1]
  * nums = [8, 8, 8], target = 8              → [0, 2]
  * nums = [5, 8, 10], target = 8             → [1, 1]
+ *
+ * 【標籤】#二分搜尋 #找左邊界
  */
 
 var binarySearchFirstBad = (nums, target) => {

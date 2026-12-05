@@ -11,6 +11,8 @@
  * nums = [1], k = 0            → 0   （subarray 不能是空的）
  * nums = [3, -1, 2, 1, -2], k = 2
  * nums = [3, 2, 4, 5, 3], k = 2
+ *
+ * 【標籤】#前綴和 #Map計數
  */
 /**
  * @param {number[]} nums

@@ -11,6 +11,8 @@
  * head = [], pos = -1               → false  （空 list）
  * head = [1], pos = 0               → true   （節點的 next 指向自己）
  * head = [1, 2, 3, 4, 5], pos = -1  → false
+ *
+ * 【標籤】#鏈結串列 #快慢指針 #Set
  */
 
 /**

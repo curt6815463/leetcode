@@ -8,6 +8,8 @@
  * root = [1]                            → true
  * root = [1, 2, 3]                      → false
  * （樹以 level-order 陣列表示，null 代表沒有節點）
+ *
+ * 【標籤】#easy #二元樹 #BFS #雙樹同步
  */
 
 /**
