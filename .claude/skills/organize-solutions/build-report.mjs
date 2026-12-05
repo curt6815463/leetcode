@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // 掃描 repo 裡所有解題檔，讀出【標籤】的 hashtag，產生刷題報告網頁。
 //
-//   node build-report.mjs <repo> --check          列出還沒有解法標籤的檔案（JSON）
-//   node build-report.mjs <repo> --out report.html 產生報告 HTML
+//   node .claude/skills/organize-solutions/build-report.mjs <repo> --check          列出還沒有解法標籤的檔案（JSON）
+//   node .claude/skills/organize-solutions/build-report.mjs <repo> --out report.html 產生報告 HTML
 //
 // 不會修改任何解題檔；補標籤是 Claude 讀過程式碼之後用 Edit 做的。
 
