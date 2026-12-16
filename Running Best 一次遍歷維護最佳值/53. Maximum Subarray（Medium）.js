@@ -15,20 +15,31 @@
  * @param {number[]} nums
  * @return {number}
  */
-var maxSubArray = function (nums) {
-  let maxSub = nums[0]
-  let leftPartSum = nums[0]
-  for (let j = 1; j < nums.length; j++) {
 
+var maxSubArray = (nums) => {
+  let left = 0;
+  let max = -Infinity;
+
+  for (let num of nums) {
+    left = left + num;
+    if (left > max) max = left;
+    if (left < 0) left = 0;
+  }
+};
+
+var maxSubArray = function (nums) {
+  let maxSub = nums[0];
+  let leftPartSum = nums[0];
+  for (let j = 1; j < nums.length; j++) {
     if (leftPartSum < 0) {
       leftPartSum = nums[j];
       if (leftPartSum > maxSub) maxSub = leftPartSum;
-      continue
+      continue;
     }
 
     if (leftPartSum + nums[j] > 0) {
       leftPartSum = leftPartSum + nums[j];
-      if(leftPartSum > maxSub) maxSub = leftPartSum;
+      if (leftPartSum > maxSub) maxSub = leftPartSum;
     } else {
       leftPartSum = -Infinity;
     }
