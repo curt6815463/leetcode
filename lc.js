@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadPractice, dueProblems, INTERVALS, MAX_LEVEL } from './lib/practice.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const BASE = 'https://leetcode.com';
@@ -629,10 +630,11 @@ async function whoami() {
 
 // 在根目錄開新題目（英文原題 + 官方範例）；寫過的題目要加 --again 才會開新版本
 async function pick(arg, ...flags) {
-  if (!arg) fail('用法：node lc.js pick <題號|slug> [--again]');
+  if (!arg) fail('用法：node lc.js pick <題號|slug> [--again | --review]');
   const auth = getAuth();
   const info = await lookupProblem(auth, arg);
   const existing = filesForId(info.id);
+  if (flags.includes('--review')) return pickReview(auth, info, existing);
   if (existing.length && !flags.includes('--again')) {
     console.log(`第 ${info.id} 題已經寫過，不建新檔：`);
     console.log(existing.map((f) => `  ${relative(f)}`).join('\n'));
@@ -657,6 +659,78 @@ async function pick(arg, ...flags) {
   const status = { ac: '（帳號上已解過）', notac: '（帳號上試過未通過）' }[q.status] || '';
   console.log(`已建立：${relative(file)}`);
   console.log(`${q.questionFrontendId}. ${q.title} [${q.difficulty}]${status}`);
+}
+
+// 複習版：在根目錄建 -r1、-r2…，只帶舊檔的【題目】【測資】（標籤只留難度），程式碼是 LeetCode 的空樣板
+async function pickReview(auth, info, existing) {
+  if (!existing.length) fail(`第 ${info.id} 題還沒寫過，沒有東西可以複習。開新題：node lc.js pick ${info.id}`);
+  const q = await fetchQuestion(auth, info.slug);
+  const snippet = q.codeSnippets?.find((s) => s.langSlug === 'javascript');
+  if (!snippet) fail(`「${q.title}」沒有 JavaScript 版本。`);
+
+  const source = existing.find((f) => headerBlock(readFileSync(f, 'utf8')).includes('【題目】'));
+  const content = source
+    ? `${reviewHeader(headerBlock(readFileSync(source, 'utf8')), q)}\n\n${CODE_BEGIN}\n${snippet.code}\n${CODE_END}\n`
+    : renderProblemFile(q, snippet.code);
+
+  const round = Math.max(0, ...existing.map((f) => Number(basename(f).match(/-r(\d+)\.js$/)?.[1] || 0))) + 1;
+  const name = `${q.questionFrontendId}. ${q.title.replace(/[/\\]/g, '-')}（${q.difficulty}）-r${round}.js`;
+  const file = join(ROOT, name);
+  writeFileSync(file, content, { flag: 'wx' });
+  console.log(`已建立：${relative(file)}`);
+  console.log(source ? `題目和測資取自 ${relative(source)}，沒有帶舊的解法。` : '舊檔沒有【題目】，改用英文原題。');
+}
+
+// 舊檔頭 → 複習版檔頭：補 @lc 行、【標籤】只留難度
+function reviewHeader(head, q) {
+  const diff = ` * 【標籤】#${q.difficulty.toLowerCase()}`;
+  let lines = head.trim().split('\n');
+  if (lines.some((l) => l.includes('【標籤】'))) {
+    lines = lines.map((l) => (l.includes('【標籤】') ? diff : l));
+  } else {
+    lines.splice(lines.length - 1, 0, ' *', diff);
+  }
+  if (!readLcHeader(head)) lines.splice(1, 0, ` * @lc id=${q.questionFrontendId} slug=${q.titleSlug}`, ' *');
+  return lines.join('\n');
+}
+
+// 今天該複習的題目（排程規則在 lib/practice.mjs）；先做一次增量同步
+async function review(...flags) {
+  const json = flags.includes('--json');
+  if (!flags.includes('--no-sync')) {
+    try {
+      const r = await syncAccount(getAuth(), { quiet: true });
+      if (!json && r.fresh) console.log(`（已同步 ${r.fresh} 筆新提交）`);
+    } catch (e) {
+      if (!(e instanceof LcError)) throw e;
+      if (!json) console.log(`（同步失敗，用上次的資料：${e.message.split('\n')[0]}）`);
+    }
+  }
+  const { problems, account } = loadPractice(ROOT);
+  const due = dueProblems(problems);
+  if (json) {
+    const pick = ({ num, title, difficulty, folder, newest, review, statusTags }) => ({ num, title, difficulty, folder, newest, review, statusTags });
+    console.log(JSON.stringify(due.map(pick), null, 2));
+    return;
+  }
+  if (!account) console.log('（沒有帳號資料，只依本地檔案排程；先跑 node lc.js sync 會準很多）');
+
+  const soon = problems.filter((p) => p.review.overdue < 0 && p.review.overdue >= -7).length;
+  if (!due.length) {
+    console.log(`今天沒有到期的題目。接下來 7 天有 ${soon} 題到期。`);
+    return;
+  }
+  const shown = flags.includes('--all') ? due : due.slice(0, 3);
+  console.log(`今天該複習 ${due.length} 題${shown.length < due.length ? `，先做這 ${shown.length} 題` : ''}：\n`);
+  for (const p of shown) {
+    const r = p.review;
+    const late = r.overdue === 0 ? '今天到期' : `逾期 ${r.overdue} 天`;
+    console.log(`  ${p.num}. ${p.title}  ${p.difficulty ? p.difficulty[0].toUpperCase() + p.difficulty.slice(1) : ''}  ${p.folder}`);
+    console.log(`       上次 ${r.last} · 熟練度 ${r.level}/${MAX_LEVEL} · ${late}${r.reason ? ` · ${r.reason}` : ''}`);
+  }
+  console.log(`\n開始複習：在 Claude Code 說「/review ${shown[0].num}」，或 node lc.js pick ${shown[0].num} --review`);
+  if (shown.length < due.length) console.log('看全部：node lc.js review --all');
+  console.log(`（熟練度 0～${MAX_LEVEL} 的複習間隔是 ${INTERVALS.join('、')} 天）`);
 }
 
 // 輸出題目資料（JSON），給 new-problem skill 用；刻意不抓 topic tags 和 hints，避免洩漏解法
@@ -758,12 +832,16 @@ const SUBMISSION_PAGE = 20;
 // 把帳號的解題狀態和提交紀錄存到 .lc/（給刷題報告用）
 // 預設只抓上次之後的新提交；--full 全部重抓。中途失敗不寫檔，下次重跑即可
 async function sync(...flags) {
-  const auth = getAuth();
+  const r = await syncAccount(getAuth(), { full: flags.includes('--full') });
+  console.log(`已同步：帳號已解 ${r.ac} 題、試過未通過 ${r.notac} 題，提交紀錄共 ${r.total} 筆（新增 ${r.fresh}）`);
+}
+
+async function syncAccount(auth, { full = false, quiet = false } = {}) {
   const cat = await loadCatalog(auth, true);
   if (!cat.user) fail('未登入：Cookie 無效或已過期，請重新從瀏覽器取得。');
 
   let old = [];
-  if (!flags.includes('--full') && existsSync(SUBMISSIONS_FILE)) {
+  if (!full && existsSync(SUBMISSIONS_FILE)) {
     old = JSON.parse(readFileSync(SUBMISSIONS_FILE, 'utf8')).submissions || [];
   }
   const known = new Set(old.map((s) => s.id));
@@ -788,16 +866,19 @@ async function sync(...flags) {
         memory: s.memory,
       });
     }
-    process.stdout.write(`\r讀取提交紀錄：新增 ${fresh.length} 筆`);
+    if (!quiet) process.stdout.write(`\r讀取提交紀錄：新增 ${fresh.length} 筆`);
     if (reachedKnown || !page.hasNext) break;
   }
-  console.log();
+  if (!quiet) console.log();
 
   const submissions = [...fresh, ...old];
   writeFileSync(SUBMISSIONS_FILE, JSON.stringify({ syncedAt: new Date().toISOString(), submissions }));
-  const ac = Object.values(cat.byId).filter((p) => p.status === 'ac').length;
-  const notac = Object.values(cat.byId).filter((p) => p.status === 'notac').length;
-  console.log(`已同步：帳號已解 ${ac} 題、試過未通過 ${notac} 題，提交紀錄共 ${submissions.length} 筆（新增 ${fresh.length}）`);
+  return {
+    ac: Object.values(cat.byId).filter((p) => p.status === 'ac').length,
+    notac: Object.values(cat.byId).filter((p) => p.status === 'notac').length,
+    total: submissions.length,
+    fresh: fresh.length,
+  };
 }
 
 async function progress() {
@@ -837,18 +918,20 @@ function relative(file) {
   return file.startsWith(ROOT + '/') ? file.slice(ROOT.length + 1) : file;
 }
 
-const COMMANDS = { whoami, pick, fetch: fetchCmd, test, verify, submit, sync, progress };
+const COMMANDS = { whoami, pick, fetch: fetchCmd, test, verify, submit, sync, review, progress };
 
 function usage() {
   console.log(`用法：node lc.js <指令>
 
   whoami                    確認 Cookie 有效，顯示使用者名稱
   pick <題目> [--again]     在根目錄開新題目（英文原題 + 官方範例）
+  pick <題目> --review      建複習版（-r1）：沿用舊檔的題目和測資，程式碼是空樣板
   fetch <題目>              輸出題目資料 JSON（給 /new-problem 用）
   test [題目]               送官方範例 + 檔頭【測資】遠端執行（不算正式提交）
   verify [題目]             只核對檔頭【測資】的預期答案對不對
   submit [題目]             正式提交並顯示結果
   sync [--full]             同步帳號的解題狀態和提交紀錄到 .lc/（給刷題報告用）
+  review [--all] [--json]   今天該複習的題目（會先同步帳號）
   progress                  顯示各難度已解題數，以及已解、試過未過的題目
 
 <題目> 可以是題號（56）、slug（merge-intervals）或檔案路徑。
