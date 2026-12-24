@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>刷題報告</title>
-<meta name="claude:search" content="個人 LeetCode 刷題紀錄報告。上方是深藍色標題列和題數統計，接著是今天該複習的題目卡片（間隔重複排程）、類似 GitHub 的提交日曆熱力圖、依解法標籤分類的難度長條圖和各主題熟練度。點標籤可以篩選下方題目表，表格列出每題的難度、標籤、提交次數、熟練度和下次複習日，最後比對 LeetCode 帳號和本地檔案的差異。">
+<title>刷題地圖</title>
+<meta name="claude:search" content="個人 LeetCode 複習地圖。深藍色標題列下有兩個分頁。「複習地圖」把每個主題畫成一條路線，題號依當初刷的先後從基礎排到變化，節點標出難度、熟練度和今天到期的題目，點節點看題目細節和前後題；也可以切成依日期的時間軸。「數據」分頁放題數統計、提交日曆、標籤長條圖、主題熟練度、全部題目表格，以及 LeetCode 帳號和本地檔案的對照。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -115,6 +115,74 @@ td.subs{white-space:nowrap;font-variant-numeric:tabular-nums}
 .mtrack{height:12px;border-radius:3px;background:var(--h0);overflow:hidden}
 .mtrack span{display:block;height:100%;background:var(--h3);border-radius:0 3px 3px 0}
 td.rev{white-space:nowrap;font-size:14px}
+.linkish{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.linkish:hover{text-decoration:underline}
+/* 分頁 */
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:10px;align-self:end}
+.tabs button{font:600 15px "Red Hat Text",sans-serif;color:#b9c4e0;background:none;border:0;border-radius:7px;padding:8px 18px;cursor:pointer;min-height:40px}
+.tabs button:hover{color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:#0b1f4b}
+.tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stat .fig span{color:var(--soft)}
+.stat .fig b{color:var(--ink)}
+/* 複習地圖 */
+.mapsec{background:var(--panel)}
+.maphead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);margin-bottom:18px}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:7px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--bg)}
+.mlegend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--soft);margin:-6px 0 20px;align-items:center}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.duesw{background:var(--hard);border-radius:50%}
+.lanes{display:grid;gap:14px}
+.lane{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px}
+.lhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}
+.lhead h3{font:700 17px/1.3 "Red Hat Display",sans-serif;margin:0}
+.lhead .note{white-space:normal}
+.lhead .late{font-size:13px}
+.path{display:flex;flex-wrap:wrap;align-items:stretch;row-gap:10px}
+.step{display:flex;align-items:stretch}
+.step+.step::before{content:"→";align-self:center;width:28px;text-align:center;color:var(--soft);font-size:18px;line-height:1}
+.node{font:inherit;text-align:left;color:inherit;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--none);border-radius:8px;padding:7px 10px 8px;cursor:pointer;width:9.5em;display:grid;gap:3px;align-content:start;position:relative}
+.node:hover{border-color:var(--soft)}
+.node:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.node.d-easy{border-left-color:var(--easy)}.node.d-medium{border-left-color:var(--medium)}.node.d-hard{border-left-color:var(--hard)}
+.ddot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hard);margin-left:6px;vertical-align:0}
+.node.on{background:var(--panel);border-color:var(--sel)}
+.node .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.node .nn{font:700 17px/1.1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.node .ix{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.node .nt{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.flag0{font-size:11px;font-weight:600;background:var(--hard);color:#fff;border-radius:999px;padding:0 7px;line-height:17px}
+.node .flag{position:absolute;top:-9px;right:8px;font-size:11px;font-weight:600;background:var(--hard);color:#fff;border-radius:999px;padding:0 7px;line-height:17px}
+.node .st{font-size:11px;color:var(--hard);font-weight:600}
+.tday{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tday:first-child{border-top:0}
+.tday .dd{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;padding-top:8px}
+.tday .dd b{display:block;color:var(--ink);font-size:15px}
+.tday .path{gap:10px}
+.tday .step::before{display:none}
+.node .fd{font-size:11px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 題目細節 */
+.scrim{position:fixed;inset:0;background:rgba(7,15,38,.35);z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--bg);color:var(--ink);z-index:10;overflow-y:auto;padding:24px max(22px,env(safe-area-inset-right,0px)) 32px 22px;box-shadow:-8px 0 32px rgba(0,0,0,.2);display:grid;gap:16px;align-content:start;outline:0}
+.drawer .x{position:absolute;top:12px;right:12px;font:inherit;font-size:22px;line-height:1;background:none;border:0;color:var(--soft);cursor:pointer;width:40px;height:40px;border-radius:8px}
+.drawer .x:hover{background:var(--panel)}
+.drawer h3{font:700 22px/1.25 "Red Hat Display",sans-serif;margin:0;padding-right:40px}
+.drawer .crumb{font-size:14px;color:var(--soft);margin:0}
+.drawer dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 12px;margin:0;font-size:15px}
+.drawer dt{color:var(--soft);font-size:14px}
+.drawer dd{margin:0}
+.drawer .files{font-size:13px;color:var(--soft);overflow-wrap:anywhere;margin:0;padding-left:1.1em}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav2 button{font:inherit;font-size:14px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;color:var(--ink);min-height:56px}
+.nav2 button:hover{border-color:var(--soft)}
+.nav2 button:disabled{opacity:.45;cursor:default}
+.nav2 small{display:block;color:var(--soft);font-size:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts a,.acts button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);background:var(--bg);text-decoration:none;cursor:pointer}
+.acts a:hover,.acts button:hover{border-color:var(--soft)}
+@media(max-width:600px){.node{width:8.2em}.step+.step::before{width:16px;font-size:14px}.tday{grid-template-columns:1fr;gap:4px}.tday .dd{padding:0}.tday .dd b{display:inline;margin-right:8px}}
 @media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) 4em 4em 3.5em}.mrow .mtrack{display:none}}
 @media(max-width:700px){header .wrap{grid-template-columns:1fr}.figs{gap:20px}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;gap:4px;border-bottom:1px solid var(--line)}.stack td{padding:0;border:0}.stack td.num{display:none}.bar{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 2em}}
@@ -122,11 +190,16 @@ td.rev{white-space:nowrap;font-size:14px}
 
 <header class="band"><div class="wrap">
   <div>
-    <h1>刷題報告</h1>
+    <h1>刷題地圖</h1>
     <p class="sub" id="sub"></p>
   </div>
-  <div class="figs" id="figs"></div>
+  <nav class="tabs" role="tablist" aria-label="分頁">
+    <button role="tab" id="tb-map" aria-controls="tab-map" data-tab="map">複習地圖</button>
+    <button role="tab" id="tb-stats" aria-controls="tab-stats" data-tab="stats">數據</button>
+  </nav>
 </div></header>
+
+<main id="tab-map" role="tabpanel" aria-labelledby="tb-map">
 
 <section class="band" id="dueSec"><div class="wrap">
   <h2 id="dueTitle">今天複習</h2>
@@ -134,6 +207,29 @@ td.rev{white-space:nowrap;font-size:14px}
   <div class="due" id="due"></div>
   <p class="more" id="dueMore"></p>
 </div></section>
+
+<section class="band mapsec"><div class="wrap">
+  <div class="maphead">
+    <div>
+      <h2>複習路線</h2>
+      <p class="hint" id="mapHint"></p>
+    </div>
+    <div class="seg" role="group" aria-label="排列方式">
+      <button data-view="topic">依主題</button>
+      <button data-view="time">依時間</button>
+    </div>
+  </div>
+  <div class="mlegend">
+    <span><i class="sw" style="background:var(--easy)"></i>Easy</span><span><i class="sw" style="background:var(--medium)"></i>Medium</span><span><i class="sw" style="background:var(--hard)"></i>Hard</span>
+    <span><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span> 熟練度</span>
+    <span><i class="sw duesw"></i>到期該複習</span><span><span class="flag0">先做 1</span> 今天最該先做</span>
+  </div>
+  <div id="map"></div>
+</div></section>
+</main>
+
+<main id="tab-stats" role="tabpanel" aria-labelledby="tb-stats" hidden>
+<section class="band"><div class="wrap"><div class="figs stat" id="figs"></div></div></section>
 
 <section class="band" id="calSec" hidden><div class="wrap">
   <h2>提交日曆</h2>
@@ -177,7 +273,10 @@ td.rev{white-space:nowrap;font-size:14px}
   <p class="hint" id="gapHint"></p>
   <div class="gaps" id="gaps"></div>
 </div></section>
+</main>
 <div id="tip" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="dTitle" tabindex="-1"></aside>
 
 <script>
 {
@@ -236,7 +335,7 @@ function drawRows() {
     (!q || String(p.num).startsWith(q) || p.title.toLowerCase().includes(q)));
   document.getElementById('rows').innerHTML = rows.map((p) => `<tr>
     <td class="num">${p.num}</td>
-    <td data-l=""><span class="t">${p.num}. ${esc(p.title)}</span>${p.versions.length > 1 ? ` <span class="ver">${p.versions.length} 個版本</span>` : ''}<span class="folder">${esc(p.folder)}</span></td>
+    <td data-l=""><button class="t linkish" data-node="${p.num}">${p.num}. ${esc(p.title)}</button>${p.versions.length > 1 ? ` <span class="ver">${p.versions.length} 個版本</span>` : ''}<span class="folder">${esc(p.folder)}</span></td>
     <td><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span></td>
     <td>${p.tags.length ? p.tags.map((t) => `<button class="tagbtn${state.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('') : '<span class="untag">未標記</span>'}</td>
     ${A ? `<td class="subs">${subCell(p)}</td>` : ''}
@@ -274,12 +373,12 @@ function drawDue() {
   const top = due.slice(0, 6);
   document.getElementById('due').innerHTML = top.map((p) => {
     const r = p.review;
-    return `<div class="card"><span class="t">${p.num}. ${esc(p.title)}</span>
+    return `<div class="card"><button class="t linkish" data-node="${p.num}">${p.num}. ${esc(p.title)}</button>
       <span class="meta"><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span> ${esc(p.folder)}</span>
       <span class="meta">${dots(r.level)} 上次 ${r.last} · <span class="late">${lateText(r)}</span>${r.reason ? ` · ${esc(r.reason)}` : ''}</span>
       <code>/review ${p.num}</code></div>`;
   }).join('');
-  document.getElementById('dueMore').textContent = (due.length > top.length ? `另外還有 ${due.length - top.length} 題到期，在下方表格的「複習」欄看得到。` : '') + `接下來 7 天還有 ${soon} 題到期。`;
+  document.getElementById('dueMore').textContent = (due.length > top.length ? `另外還有 ${due.length - top.length} 題到期，在下方路線上帶紅點的就是。` : '') + `接下來 7 天還有 ${soon} 題到期。`;
 }
 
 function drawMastery() {
@@ -395,6 +494,135 @@ function drawGaps() {
   document.getElementById('gapSec').hidden = false;
 }
 
+// ---------- 複習地圖 ----------
+// 每個主題資料夾是一條路線，題目依「開始刷的時間」（這一輪第一次提交）排，等於當初從基礎到變化的順序
+
+const byNum = new Map(P.map((p) => [p.num, p]));
+const dayOf = (ts) => new Date(ts * 1000).toLocaleDateString('sv-SE');
+const byStart = (a, b) => (a.startTs ?? Infinity) - (b.startTs ?? Infinity) || a.num - b.num;
+const lanes = (() => {
+  const g = {};
+  for (const p of P) (g[p.folder] ||= []).push(p);
+  return Object.entries(g)
+    .map(([folder, ps]) => ({ folder, ps: ps.sort(byStart) }))
+    .sort((a, b) => (a.folder === '（未歸類）') - (b.folder === '（未歸類）') || byStart(a.ps[0], b.ps[0]));
+})();
+const laneOf = new Map();
+for (const l of lanes) l.ps.forEach((p, i) => laneOf.set(p.num, { lane: l, i }));
+const mapState = { view: 'topic', open: null };
+try { mapState.view = localStorage.getItem('lc-map-view') || 'topic'; } catch {}
+
+function node(p, extra = '') {
+  const r = p.review;
+  const { i, lane } = laneOf.get(p.num);
+  const due = r.overdue >= 0;
+  const rank = DATA.due.indexOf(p.num);
+  const label = `${p.num}. ${p.title}，${lane.folder}第 ${i + 1} 題，熟練度 ${r.level}${due ? '，今天到期' : ''}`;
+  return `<button class="node d-${p.difficulty || 'none'}${due ? ' due' : ''}${mapState.open === p.num ? ' on' : ''}" data-node="${p.num}" aria-label="${esc(label)}">
+    ${rank >= 0 && rank < 6 ? `<span class="flag">先做 ${rank + 1}</span>` : ''}
+    <span class="top"><span class="nn">${p.num}</span><span class="ix">${extra ? '' : `#${i + 1}`}</span></span>
+    <span class="nt">${esc(p.title)}</span>
+    ${extra}
+    <span>${dots(r.level)}${due ? '<i class="ddot" aria-hidden="true"></i>' : ''}${p.statusTags.length ? ` <span class="st">${p.statusTags.map((t) => '#' + esc(t)).join(' ')}</span>` : ''}</span>
+  </button>`;
+}
+
+function drawMap() {
+  const el = document.getElementById('map');
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === mapState.view));
+  if (mapState.view === 'topic') {
+    document.getElementById('mapHint').textContent = `${lanes.length} 條路線，主題依開始的先後排，每條路線從左到右是當初刷的順序（基礎 → 變化）。複習時照路線從頭走，點題目看細節。`;
+    el.innerHTML = `<div class="lanes">${lanes.map((l) => {
+      const due = l.ps.filter((p) => p.review.overdue >= 0).length;
+      const avg = l.ps.reduce((s, p) => s + p.review.level, 0) / l.ps.length;
+      const ts = l.ps.map((p) => p.startTs).filter(Boolean);
+      const span = ts.length ? `${dayOf(Math.min(...ts)).slice(5)} – ${dayOf(Math.max(...ts)).slice(5)}` : '';
+      return `<section class="lane"><div class="lhead"><h3>${esc(l.folder)}</h3>
+        <span class="note">${l.ps.length} 題${span ? ` · ${span}` : ''} · 平均熟練度 ${avg.toFixed(1)}</span>
+        ${due ? `<span class="late">${due} 題到期</span>` : ''}</div>
+        <div class="path">${l.ps.map((p) => `<div class="step">${node(p)}</div>`).join('')}</div></section>`;
+    }).join('')}</div>`;
+  } else {
+    const days = {};
+    for (const p of [...P].sort(byStart)) (days[p.startTs ? dayOf(p.startTs) : '日期不明'] ||= []).push(p);
+    const WD = '日一二三四五六';
+    document.getElementById('mapHint').textContent = `依開始刷的日期排，看得出每天在練哪個主題、什麼時候換下一個主題。`;
+    el.innerHTML = Object.entries(days).map(([d, ps]) => `<div class="tday"><div class="dd"><b>${d.slice(5)}</b>${/^\d/.test(d) ? `週${WD[new Date(d + 'T00:00').getDay()]}` : ''}</div>
+      <div class="path">${ps.map((p) => `<div class="step">${node(p, `<span class="fd">${esc(p.folder.replace(/^[A-Za-z ]+ /, ''))} #${laneOf.get(p.num).i + 1}</span>`)}</div>`).join('')}</div></div>`).join('');
+  }
+}
+
+let lastFocus = null;
+function openNode(num) {
+  const p = byNum.get(num);
+  const { lane, i } = laneOf.get(num);
+  const prev = lane.ps[i - 1];
+  const next = lane.ps[i + 1];
+  const r = p.review;
+  const navBtn = (q, dir) => q
+    ? `<button data-node="${q.num}"><small>${dir}</small>${q.num}. ${esc(q.title)}</button>`
+    : `<button disabled><small>${dir}</small>${dir === '上一題' ? '路線起點' : '路線終點'}</button>`;
+  const dr = document.getElementById('drawer');
+  dr.innerHTML = `<button class="x" id="dClose" aria-label="關閉">×</button>
+    <p class="crumb">${esc(lane.folder)} · 第 ${i + 1} / ${lane.ps.length} 題</p>
+    <h3 id="dTitle">${p.num}. ${esc(p.title)}</h3>
+    <dl>
+      <dt>難度</dt><dd><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span></dd>
+      <dt>標籤</dt><dd>${p.tags.length ? p.tags.map((t) => '#' + esc(t)).join(' ') : '<span class="untag">未標記</span>'}</dd>
+      <dt>開始</dt><dd>${p.startTs ? dayOf(p.startTs) : p.added || '—'}</dd>
+      <dt>熟練度</dt><dd>${dots(r.level)} ${r.level} / ${MAXL}</dd>
+      <dt>複習</dt><dd><span class="${r.overdue >= 0 ? 'late' : ''}">${lateText(r)}</span><span class="note"> · 上次 ${r.last}${r.reason ? ` · ${esc(r.reason)}` : ''}</span></dd>
+      ${A ? `<dt>提交</dt><dd>${subCell(p)}</dd>` : ''}
+      <dt>檔案</dt><dd><ul class="files">${p.versions.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></dd>
+    </dl>
+    <div class="nav2">${navBtn(prev, '上一題')}${navBtn(next, '下一題')}</div>
+    <div class="acts">
+      ${p.slug ? `<a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">在 LeetCode 開啟</a>` : ''}
+      <button data-copy="/review ${p.num}">複製 /review ${p.num}</button>
+    </div>`;
+  if (!mapState.open) lastFocus = document.activeElement;
+  mapState.open = num;
+  dr.hidden = false;
+  document.getElementById('scrim').hidden = false;
+  dr.focus();
+  document.querySelectorAll('.node.on').forEach((n) => n.classList.remove('on'));
+  document.querySelectorAll(`.node[data-node="${num}"]`).forEach((n) => n.classList.add('on'));
+}
+function closeNode() {
+  if (!mapState.open) return;
+  mapState.open = null;
+  document.getElementById('drawer').hidden = true;
+  document.getElementById('scrim').hidden = true;
+  document.querySelectorAll('.node.on').forEach((n) => n.classList.remove('on'));
+  lastFocus?.focus();
+}
+
+function showTab(t) {
+  for (const k of ['map', 'stats']) {
+    document.getElementById('tab-' + k).hidden = k !== t;
+    document.getElementById('tb-' + k).setAttribute('aria-selected', k === t);
+  }
+}
+const tabFromHash = () => (location.hash === '#stats' ? 'stats' : 'map');
+window.addEventListener('hashchange', () => showTab(tabFromHash()));
+
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-tab]');
+  const nd = e.target.closest('[data-node]');
+  const view = e.target.closest('[data-view]');
+  const copy = e.target.closest('[data-copy]');
+  if (tab) { history.replaceState(null, '', '#' + tab.dataset.tab); showTab(tab.dataset.tab); }
+  else if (nd) openNode(Number(nd.dataset.node));
+  else if (view) {
+    mapState.view = view.dataset.view;
+    try { localStorage.setItem('lc-map-view', mapState.view); } catch {}
+    drawMap();
+  } else if (copy) {
+    navigator.clipboard?.writeText(copy.dataset.copy).then(() => { copy.textContent = '已複製'; setTimeout(() => { copy.textContent = '複製 ' + copy.dataset.copy; }, 1500); });
+  } else if (e.target.id === 'dClose' || e.target.id === 'scrim') closeNode();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNode(); });
+
 function render() { drawBars(); drawChips(); drawRows(); }
 
 document.addEventListener('click', (e) => {
@@ -414,6 +642,8 @@ document.addEventListener('click', (e) => {
   }
 });
 document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; drawRows(); });
+showTab(tabFromHash());
+drawMap();
 drawDue();
 drawMastery();
 if (A) {
