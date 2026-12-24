@@ -97,11 +97,10 @@ node .claude/skills/organize-solutions/build-report.mjs . --check
 
 ```bash
 node lc.js sync
-node .claude/skills/organize-solutions/build-report.mjs . --out <scratchpad>/practice-report.html
-cp <scratchpad>/practice-report.html docs/index.html
+node .claude/skills/organize-solutions/build-report.mjs . --out docs/index.html
 ```
 
-`docs/index.html` 是 GitHub Pages 版（Pages 從 `main` 的 `/docs` 發佈，網址 https://curt6815463.github.io/leetcode/），每次產生報告都要一起更新；他 commit、push 之後線上版才會更新。
+報告只發佈在 GitHub Pages（Pages 從 `main` 的 `/docs` 發佈，網址 https://curt6815463.github.io/leetcode/），不要再發佈成 Claude artifact。他 commit、push 之後線上版才會更新，回報時提醒這點。
 
 `sync` 把帳號的解題狀態和提交紀錄存到 `.lc/`（只抓上次之後的新提交，幾秒就好）。報告會多出今天該複習的題目、主題熟練度、提交日曆、每題提交次數（一次過、第幾次 AC），以及「帳號和 repo 對照」：repo 有但還沒 AC、帳號試過未通過、帳號解過但 repo 沒有。
 
@@ -110,8 +109,6 @@ cp <scratchpad>/practice-report.html docs/index.html
 `sync` 失敗（Cookie 過期）就照樣產生報告，這時會用上次同步的資料；完全沒同步過的話，報告沒有帳號相關區塊。回報時說明。
 
 網頁樣式在 `report-template.html`，script 只把資料塞進去，不要每次重寫網頁；要改外觀就改 template。
-
-用 Artifact tool 發佈，報告要一直更新同一個網址：`artifact-url.txt` 存了網址，先 `read` 它再帶 `url` publish。用 claude-artifacts 的工具時：`get_artifact` 帶這個網址拿到 slug 和 version，再用 `publish_files` 帶 slug、base_version 發佈產生的 HTML（`as: index.html`）。檔案不存在時才建新的（title「刷題報告」、icon `chart`），並把網址寫進 `artifact-url.txt`。
 
 ### 6. 不要自動 commit
 
@@ -125,7 +122,7 @@ cp <scratchpad>/practice-report.html docs/index.html
 - 有複習版時，比較新舊版本的寫法：這次用的方法一樣嗎、哪裡寫得更簡潔或更卡、提交了幾次才過。這是複習最有價值的回饋。
 - 放在一起的題目共通的概念是什麼。這是對他最有用的部分：指出哪幾題其實是同一個模板、差別在哪裡（例如「704 找不到回 -1，35 和 278 回傳 left」），等於順便幫他做了一次複習。
 - 不明顯的分類判斷，以及為什麼這樣放。
-- 補了哪些標籤（題目多就依標籤整理，例如「#單調堆疊：739、496」；新造的標籤特別標出來，讓他決定要不要留）和報告連結。
+- 補了哪些標籤（題目多就依標籤整理，例如「#單調堆疊：739、496」；新造的標籤特別標出來，讓他決定要不要留）和報告網址（GitHub Pages）。
 - 從報告看到的一兩個重點，例如今天有幾題到期該複習（報告最上面的「今天複習」）、熟練度最低的主題、哪幾題提交好幾次才 AC、這週刷了幾天。
 - 還沒 commit。
 
