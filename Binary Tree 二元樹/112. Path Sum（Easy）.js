@@ -11,6 +11,11 @@
  * root = [-2,null,-3], targetSum = -5                               → true   （-2→-3）
  * （樹以 level-order 陣列表示，null 代表沒有節點）
  *
+ * 【思路】
+ * 用 stack 做 DFS，每個節點帶著「從根到這裡的累積和」。
+ * 推子節點時把 val 換成 父的累積和 + 子的 val（用 {...node, val} 複製一份）。
+ * 走到葉子時檢查累積和是否等於 targetSum。
+ *
  * 【標籤】#二元樹 #DFS
  */
 

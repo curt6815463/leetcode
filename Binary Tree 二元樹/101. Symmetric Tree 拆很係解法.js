@@ -9,6 +9,11 @@
  * root = [1, 2, 3]                      → false
  * （樹以 level-order 陣列表示，null 代表沒有節點）
  *
+ * 【思路】
+ * 拆成兩個做過的題目：
+ * 把右子樹翻轉（226 Invert Binary Tree），再檢查它跟左子樹是否一模一樣（100 Same Tree）。
+ * 兩個都用 queue 迭代寫。
+ *
  * 【標籤】#easy #二元樹 #BFS #雙樹同步
  */
 

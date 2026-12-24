@@ -12,6 +12,11 @@
  * head = [1], pos = 0               → true   （節點的 next 指向自己）
  * head = [1, 2, 3, 4, 5], pos = -1  → false
  *
+ * 【思路】
+ * 快慢指針（Floyd）：slow 一次走一步，fast 一次兩步。
+ * 有環的話 fast 一定會在環裡追上 slow（slow === fast）；沒環 fast 會先走到 null。
+ * O(1) 空間。另一個寫法是用 Set 記走過的節點。
+ *
  * 【標籤】#鏈結串列 #快慢指針 #Set
  */
 

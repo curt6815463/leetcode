@@ -9,6 +9,12 @@
  * s = "10[a]"            → "aaaaaaaaaa"    （多位數）
  * s = "abc"              → "abc"
  *
+ * 【思路】
+ * 兩個 stack：一個存數字（重複次數），一個存「進括號前已經組好的字串」。
+ * 讀數字累積到 currentCount，讀字母累積到 currentStr。
+ * 遇到 [：把 currentCount、currentStr 推進 stack，兩個都清空，開始組括號裡的字串。
+ * 遇到 ]：pop 出次數和外層字串，currentStr = 外層字串 + currentStr.repeat(次數)。
+ *
  * 【標籤】#medium #堆疊 #雙堆疊 #巢狀括號
  */
 

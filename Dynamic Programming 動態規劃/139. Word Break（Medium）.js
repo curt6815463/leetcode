@@ -10,6 +10,11 @@
  * s = "aaaaaaa",       wordDict = ["aaaa", "aaa"]                        → true    （"aaa" + "aaaa"）
  * s = "a",             wordDict = ["b"]                                  → false
  *
+ * 【思路】
+ * dp[i] = 前 i 個字元能不能被拆成字典裡的字。dp[0] = true（空字串）。
+ * 對每個 i，試每個 word：如果 s[0..i) 以 word 結尾，且 dp[i - word.length] 是 true，dp[i] 就是 true。
+ * 答案是 dp[s.length]。
+ *
  * 【標籤】#medium #動態規劃 #一維dp
  */
 

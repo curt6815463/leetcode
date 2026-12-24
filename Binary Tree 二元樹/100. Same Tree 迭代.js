@@ -9,6 +9,12 @@
  * p = [],        q = []              → true
  * （樹以 level-order 陣列表示，null 代表沒有節點）
  *
+ * 【思路】
+ * 兩棵樹各用一個 queue，同步 BFS。
+ * 每次各 shift 一個：都是 null 就跳過；只有一個 null 或 val 不同 → false。
+ * 否則把左右子節點（含 null）分別推進各自的 queue。
+ * 走完都沒出錯 → true。
+ *
  * 【標籤】#easy #二元樹 #BFS #雙樹同步
  */
 

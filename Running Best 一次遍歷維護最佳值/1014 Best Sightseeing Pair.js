@@ -9,6 +9,12 @@
  * values = [1, 1, 1]          → 1
  * values = [10, 1, 1, 10]     → 17  （i = 0, j = 3：10 + 10 + 0 - 3）
  *
+ * 【思路】
+ * 分數 = values[i] + i + values[j] - j（i < j），拆成兩半。
+ * 掃 j 的時候，維護左邊最好的 values[i] + i（bestI）。
+ * 每個 j 的分數 = bestI + values[j] - j，更新答案；再用 values[j] + j 更新 bestI。
+ * 跟 121 買賣股票同一招：左邊記最佳，右邊逐一配對。
+ *
  * 【標籤】#medium #一次遍歷 #前方最佳值
  */
 

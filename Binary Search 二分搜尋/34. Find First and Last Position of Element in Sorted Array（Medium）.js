@@ -10,6 +10,12 @@
  * nums = [8, 8, 8], target = 8              → [0, 2]
  * nums = [5, 8, 10], target = 8             → [1, 1]
  *
+ * 【思路】
+ * 先用一般二分找到任何一個 target 的位置 position。
+ * 再在 [0, position] 找左邊界（條件 num < target 就往右），
+ * 在 [position+1, n-1] 找右邊界（條件 num <= target 就往右，結果減 1）。
+ * （-2 版本更簡潔：同一個找左邊界函式，找 target 和 target+1。）
+ *
  * 【標籤】#二分搜尋 #找左邊界 #精確查找
  */
 

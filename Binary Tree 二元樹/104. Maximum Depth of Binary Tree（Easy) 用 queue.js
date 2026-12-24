@@ -9,6 +9,11 @@
  * root = []                               → 0
  * （樹以 level-order 陣列表示，null 代表沒有節點）
  *
+ * 【思路】
+ * BFS 逐層走訪，走了幾層深度就是多少。
+ * 每一層把下一層的節點收進新陣列 nextLevel，用它取代 queue，depth++。
+ * （檔案裡也有用 head 指標取代 shift 的寫法，避免 shift 的 O(n)。）
+ *
  * 【標籤】#二元樹 #BFS #逐層走訪
  */
 

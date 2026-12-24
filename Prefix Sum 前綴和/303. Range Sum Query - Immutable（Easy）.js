@@ -15,6 +15,11 @@
  * nums = [7]
  *   sumRange(0, 0)             → 7
  *
+ * 【思路】
+ * 建構時先算前綴和：prefix[i] = nums[0] + … + nums[i]。
+ * 查詢 [left, right] 的和 = prefix[right] - prefix[left - 1]（left 是 0 時直接 prefix[right]）。
+ * 每次查詢 O(1)。
+ *
  * 【標籤】#前綴和
  */
 

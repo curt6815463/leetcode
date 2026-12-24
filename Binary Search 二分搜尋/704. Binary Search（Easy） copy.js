@@ -9,6 +9,11 @@
  * nums = [5], target = 5                     → 0
  * nums = [5], target = -5                    → -1
  *
+ * 【思路】
+ * 標準模板：left = 0、right = n - 1，while (right >= left)。
+ * middle 剛好是 target 就回傳；target 比較大 left = middle + 1，比較小 right = middle - 1。
+ * 迴圈結束還沒找到回 -1。
+ *
  * 【標籤】#二分搜尋 #精確查找
  */
 

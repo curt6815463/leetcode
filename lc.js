@@ -681,10 +681,15 @@ async function pickReview(auth, info, existing) {
   console.log(source ? `題目和測資取自 ${relative(source)}，沒有帶舊的解法。` : '舊檔沒有【題目】，改用英文原題。');
 }
 
-// 舊檔頭 → 複習版檔頭：補 @lc 行、【標籤】只留難度
+// 舊檔頭 → 複習版檔頭：補 @lc 行、【標籤】只留難度、拿掉【思路】（那是答案）
 function reviewHeader(head, q) {
   const diff = ` * 【標籤】#${q.difficulty.toLowerCase()}`;
   let lines = head.trim().split('\n');
+  const idea = lines.findIndex((l) => l.includes('【思路】'));
+  if (idea !== -1) {
+    const end = lines.findIndex((l, i) => i > idea && (l.includes('【') || l.includes('*/')));
+    lines.splice(idea, end - idea); // 連同後面的空行一起拿掉，前一段後面的空行留著當分隔
+  }
   if (lines.some((l) => l.includes('【標籤】'))) {
     lines = lines.map((l) => (l.includes('【標籤】') ? diff : l));
   } else {

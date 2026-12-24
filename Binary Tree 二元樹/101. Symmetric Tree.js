@@ -9,6 +9,11 @@
  * root = [1, 2, 3]                      → false
  * （樹以 level-order 陣列表示，null 代表沒有節點）
  *
+ * 【思路】
+ * 左子樹和右子樹「鏡像」比較，用兩個 queue 同步走。
+ * 關鍵是推入順序相反：左邊推 left、right，右邊推 right、left。
+ * 每次各取一個：都 null 跳過，val 不同就 false。
+ *
  * 【標籤】#easy #二元樹 #BFS #雙樹同步
  */
 
