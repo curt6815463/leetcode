@@ -11,17 +11,30 @@ description: 使用者準備刷一題 LeetCode 時，依題號在 repo 根目錄
 
 ## 流程
 
-### 1. 確認題目
+### 1. 抓官方題目
 
-從題號確定題目的英文名稱、難度、JavaScript 的 function 簽名。
+```bash
+node lc.js fetch <題號>
+```
 
-題號和題目對不上會讓他白寫一題，所以對題目內容或簽名沒有十足把握時（題號很大、題目冷門、近期新題），有搜尋工具就先查證；查不到就把你認為的題目名稱告訴他，請他確認後再建檔。
+輸出是 JSON，題目內容以它為準，不要憑記憶出題：
 
-付費題或是查不到內容的題目，直接說明，不要憑印象編題目。
+- `title`、`difficulty`：檔名用。
+- `content`：英文原題全文（含範例和 constraints），改寫【題目】的依據。
+- `examples`：官方範例，`input` 已經是 `nums = [..], target = 9` 的格式，`output` 是答案。
+- `params`、`classname`：參數名稱；`classname` 不是 null 代表是 class 題。
+- `snippet`：LeetCode 的 JavaScript 樣板，照抄。
+- `existingFiles`：repo 裡同題號的檔案（第 2 步用）。
+- `accountStatus`：`ac` 是帳號上解過、`notac` 是試過沒過，回報時順便提一句。
+- `paidOnly` 為 true 或 `content` 是 null：付費題或抓不到內容，直接告訴他，不要建檔。
+
+這份 JSON 刻意沒有 LeetCode 的 topic tags 和 hints。
+
+指令失敗時（多半是 Cookie 過期，錯誤訊息會說），告訴他要重新從瀏覽器複製 Cookie 到 `.env`（README 有步驟）。他要先開題的話，可以退回憑記憶出題，但對題號、題目或簽名沒有十足把握時要先請他確認，並在回報時說明這次沒有核對官方題目。
 
 ### 2. 檢查有沒有寫過
 
-在整個 repo（根目錄和各主題資料夾）找有沒有同題號的檔案。
+看 `existingFiles`（它涵蓋根目錄和各主題資料夾）。
 
 - 沒有：直接建檔。
 - 已經有：不要覆蓋，也不要去讀舊解法來寫新檔。告訴他這題寫過、檔案在哪裡，問他是不是要重寫一次；要的話建在根目錄，檔名加上後綴，例如 `128. Longest Consecutive Sequence（Medium）-2.js`。
@@ -42,6 +55,8 @@ description: 使用者準備刷一題 LeetCode 時，依題號在 repo 根目錄
 
 ```js
 /**
+ * @lc id=128 slug=longest-consecutive-sequence
+ *
  * 【題目】
  * 給一個未排序的整數陣列 nums，找出「數字連續」的最長序列長度（例如 1,2,3,4）。
  * 元素在陣列中不需要相鄰，重複的數字只算一次。要求時間複雜度 O(n)。
@@ -55,14 +70,21 @@ description: 使用者準備刷一題 LeetCode 時，依題號在 repo 根目錄
  * 【標籤】#medium
  */
 
+// @lc code=begin
 /**
  * @param {number[]} nums
  * @return {number}
  */
-var longestConsecutive = function (nums) {
+var longestConsecutive = function(nums) {
 
 };
+// @lc code=end
 ```
+
+**`@lc` 標記**
+
+- 第一行 `@lc id=<題號> slug=<slug>`，值取自 fetch 的 `id`、`slug`。`lc.js` 靠它知道這個檔案是哪一題。
+- `// @lc code=begin` / `// @lc code=end` 包住樣板。`lc.js test` / `submit` 只送標記中間的程式碼，他可以在標記外面寫本機測試。
 
 **【題目】**
 
@@ -76,7 +98,13 @@ var longestConsecutive = function (nums) {
 - 四到五組，格式是 `輸入 → 預期輸出`，箭頭對齊。
 - 前一兩組用 LeetCode 官方範例，其餘補邊界情況：空輸入、只有一個元素、全部相同、全部負數、沒有答案、答案在頭或尾。挑「這一題容易寫錯」的邊界，不要每題都套同一組。
 - 需要解釋才看得懂的測資，在後面用全形括號加一句短註解，說明**為什麼答案是這個**，例如 `（重複的 1 只算一次）`、`（斜對角不相連）`。
-- 預期輸出必須是對的。每一組都自己在腦中照題目定義算過一遍，不確定的那組就換掉。
+- 預期輸出必須是對的。每一組都自己在腦中照題目定義算過一遍，建檔後再用第 5 步交給 LeetCode 核對。
+- `lc.js` 會解析這些測資送到 LeetCode，格式要讓它讀得懂：
+  - 一組測資以 `參數名 = 值` 開頭，多個參數用逗號隔開，參數名跟 `params` 一致。
+  - 值寫成 JSON（字串用雙引號），`→` 後面接答案，註解放在全形括號 `（）` 裡。
+  - 跨多行的值（二維網格）可以，最後一行要有 `→`。
+  - 檔頭 `（樹以 level-order…）` 這種整行註解要用全形括號開頭。
+  - class 題照舊寫成呼叫序列就好，`lc.js` 不會解析它。
 - 二元樹和 linked list 用 LeetCode 的陣列表示法，樹的測資最後加一行 `（樹以 level-order 陣列表示，null 代表沒有節點）`。
 - 二維網格的測資可以排成多行，讓形狀看得出來。
 - 答案順序不限的題目（例如分組），在題目說明裡註明順序不限。
@@ -88,10 +116,23 @@ var longestConsecutive = function (nums) {
 
 **樣板**
 
-- 簽名跟 LeetCode 的 JavaScript 預設樣板完全一致：function 名稱、參數名稱、`var xxx = function (...) {}` 的寫法、JSDoc 的 `@param` / `@return`。他寫完會直接貼回 LeetCode 送出。
-- 題目附帶的定義註解（`TreeNode`、`ListNode`、`isBadVersion`）照 LeetCode 原樣保留，放在【題目】區塊和 `@param` 之間。
+- 照抄 fetch 的 `snippet`：function 名稱、參數名稱、JSDoc 的 `@param` / `@return` 都跟 LeetCode 一致。他寫完也可能直接貼回 LeetCode 送出。
+- 題目附帶的定義註解（`TreeNode`、`ListNode`、`isBadVersion`）是 snippet 的一部分，照原樣留在標記裡面。
 - 需要實作 class 的題目（例如 LRU Cache），照 LeetCode 給的 constructor 和 prototype method 樣板，每個 method 都留空。
 - function 內容留空，不要放 `return`、不要放 TODO、不要放任何變數。
+
+### 5. 用 LeetCode 核對測資
+
+```bash
+node lc.js verify "<剛建的檔案>"
+```
+
+它把【測資】送到 LeetCode，用官方解算出預期答案，和檔頭寫的比對（不算提交，兩次送出至少間隔 10 秒，會自動等）。
+
+- 全部一致：完成。
+- 有不一致：以 LeetCode 的答案為準，改檔頭那一組。答案順序不限的題目只是順序不同的話不用改。改完再跑一次確認。
+- 「檔頭第 N 組測資格式無法解析」：照第 4 步的格式改好再跑。
+- 指令失敗（Cookie 過期、被 Cloudflare 擋）：回報時說明這次沒核對到。
 
 ## 不要洩漏解法
 
@@ -111,6 +152,8 @@ var longestConsecutive = function (nums) {
 
 ## 回報
 
-用繁體中文，簡短就好：建了哪個檔案（附連結）、題目名稱和難度。不用把題目說明再貼一次，他打開檔案就看得到。
+用繁體中文，簡短就好：建了哪個檔案（附連結）、題目名稱和難度、測資有沒有核對過（改了哪幾組）、帳號上是否解過或試過。不用把題目說明再貼一次，他打開檔案就看得到。
+
+最後提醒一句：寫完可以按 VS Code 的「LC: 測試目前檔案」，或直接說「測一下」。
 
 不要 commit。他寫完、歸類之後才會自己說要 commit。

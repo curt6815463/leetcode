@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "LC: 測試目前檔案",
+      "type": "shell",
+      "command": "node lc.js test \"${file}\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true, "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "LC: 提交目前檔案",
+      "type": "shell",
+      "command": "node lc.js submit \"${file}\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true, "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "LC: 核對檔頭測資",
+      "type": "shell",
+      "command": "node lc.js verify \"${file}\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true, "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "LC: 開新題目（英文原題）",
+      "type": "shell",
+      "command": "node lc.js pick ${input:problem}",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true, "focus": false },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    { "id": "problem", "type": "promptString", "description": "題號或 slug" }
+  ]
+}
