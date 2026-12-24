@@ -18,7 +18,7 @@
 
 - `/new-problem`：用 `lc.js fetch` 抓官方題目，改寫成繁中【題目】，挑邊界【測資】，再用 `lc.js verify` 讓 LeetCode 核對預期答案。不洩漏解法。
 - 「測一下」「交」：Claude 跑 `lc.js`，只說錯在哪組測資、你的輸出是什麼，不說怎麼改。說「給提示」才分級給提示。
-- `/organize-solutions`：讀你的程式碼，搬進主題資料夾、補解法標籤、更新刷題報告。
+- `/organize-solutions`：讀你的程式碼，搬進主題資料夾、補解法標籤，跑 `lc.js sync` 同步帳號資料，再更新刷題報告（提交日曆、每題提交次數、帳號和 repo 對照）。
 
 ## 設定
 
@@ -57,6 +57,7 @@ node lc.js fetch <題目>           # 輸出題目資料 JSON（給 /new-problem
 node lc.js test [題目]            # 送官方範例 + 檔頭【測資】遠端執行，不算正式提交
 node lc.js verify [題目]          # 只核對檔頭【測資】的預期答案對不對
 node lc.js submit [題目]          # 正式提交
+node lc.js sync [--full]          # 同步帳號的解題狀態和提交紀錄到 .lc/（給刷題報告用）
 node lc.js progress               # 各難度解題數、已解與試過未過的題目
 ```
 
@@ -109,6 +110,7 @@ var merge = function(intervals) {
 
 - 兩次 `test` / `verify` / `submit` 至少間隔 10 秒，不足會自動等待（時間記在 `.lc/last-run`）
 - 題號和 slug 的對照表快取在 `.lc/problems.json`；遇到快取裡沒有的新題目會自動重抓
+- `sync` 預設只抓上次之後的新提交；中途失敗不會寫檔，重跑即可。`--full` 會全部重抓
 - `.lc/` 已列在 `.gitignore`
 - 判題結果最多等 60 秒，逾時會印出 submission id
 - `submit` 失敗時不會自動重送；送出時出錯請先到網站確認是否已提交

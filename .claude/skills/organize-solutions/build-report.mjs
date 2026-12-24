@@ -5,6 +5,7 @@
 //   node .claude/skills/organize-solutions/build-report.mjs <repo> --out report.html 產生報告 HTML
 //
 // 不會修改任何解題檔；補標籤是 Claude 讀過程式碼之後用 Edit 做的。
+// 有 .lc/problems.json 和 .lc/submissions.json（node lc.js sync 產生）時，報告會加上帳號的提交資料。
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
@@ -18,6 +19,7 @@ const out = outIdx >= 0 ? args[outIdx + 1] : null;
 const check = args.includes('--check');
 
 const DIFFS = ['easy', 'medium', 'hard'];
+const ROUND_GAP = 30 * 86400; // 相隔超過 30 天的提交算新的一輪（例如 2018 年解過，今年重刷）
 
 function walk(dir) {
   const files = [];
@@ -92,9 +94,10 @@ for (const f of files) {
   byNum.set(f.num, p);
 }
 const problems = [...byNum.values()];
+const account = addAccount(problems);
 
 const tpl = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'report-template.html'), 'utf8');
-const data = JSON.stringify({ generated: new Date().toISOString().slice(0, 10), problems }).replace(/</g, '\\u003c');
+const data = JSON.stringify({ generated: day(Date.now() / 1000), problems, account }).replace(/</g, '\\u003c');
 const html = tpl.replace('/*__DATA__*/null', data);
 if (!out) {
   console.error('需要 --out <path>');
@@ -103,3 +106,91 @@ if (!out) {
 writeFileSync(out, html);
 const untagged = problems.filter((p) => p.tags.length === 0).length;
 console.log(`已產生 ${out}：${problems.length} 題、${files.length} 個檔案，${untagged} 題沒有解法標籤`);
+console.log(account ? `帳號資料：${account.syncedAt} 同步，提交紀錄 ${account.totalSubmits} 筆` : '沒有帳號資料（先跑 node lc.js sync）');
+
+// ---------- 帳號資料 ----------
+
+function day(ts) {
+  return new Date(ts * 1000).toLocaleDateString('sv-SE'); // 本地時區的 YYYY-MM-DD
+}
+
+
+// 一題的提交紀錄（舊到新）→ 最近一輪的統計
+function summarizeRound(list) {
+  let start = 0;
+  for (let i = 1; i < list.length; i++) if (list[i].ts - list[i - 1].ts > ROUND_GAP) start = i;
+  const round = list.slice(start);
+  const acAt = round.findIndex((s) => s.status === 'Accepted');
+  const earlier = list.slice(0, start).find((s) => s.status === 'Accepted');
+  return {
+    submits: round.length,
+    tries: acAt === -1 ? null : acAt + 1, // 第幾次提交才 AC
+    firstTry: acAt === 0,
+    ac: acAt === -1 ? null : day(round[acAt].ts),
+    start: day(round[0].ts),
+    last: day(round.at(-1).ts),
+    earlierAc: earlier ? day(earlier.ts) : null, // 更早的一輪也解過
+  };
+}
+
+function readJson(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+// 把帳號狀態和提交紀錄併進每一題，並整理出日曆和「帳號 vs 本地」清單
+function addAccount(problems) {
+  const cat = readJson(join(repo, '.lc', 'problems.json'));
+  const subs = readJson(join(repo, '.lc', 'submissions.json'));
+  if (!cat?.byId || !subs?.submissions) return null;
+
+  const idBySlug = {};
+  for (const [id, p] of Object.entries(cat.byId)) idBySlug[p.slug] = Number(id);
+  const byId = new Map();
+  for (const s of [...subs.submissions].sort((a, b) => a.ts - b.ts)) {
+    const id = idBySlug[s.slug];
+    if (id == null) continue;
+    if (!byId.has(id)) byId.set(id, []);
+    byId.get(id).push(s);
+  }
+
+  const local = new Set(problems.map((p) => p.num));
+  for (const p of problems) {
+    const list = byId.get(p.num);
+    p.account = { status: cat.byId[p.num]?.status ?? null, ...(list ? summarizeRound(list) : { submits: 0 }) };
+    if (p.account.start && (!p.added || p.account.start < p.added)) p.added = p.account.start;
+  }
+
+  // 近一年每天的提交數和 AC 題數
+  const since = day(Date.now() / 1000 - 371 * 86400);
+  const days = {};
+  for (const s of subs.submissions) {
+    const d = day(s.ts);
+    if (d < since) continue;
+    days[d] ||= { n: 0, ac: 0 };
+    days[d].n++;
+    if (s.status === 'Accepted') days[d].ac++;
+  }
+
+  const lastAc = (id) => {
+    const ac = (byId.get(id) || []).filter((s) => s.status === 'Accepted').at(-1);
+    return ac ? day(ac.ts) : null;
+  };
+  const remote = (status) =>
+    Object.entries(cat.byId)
+      .filter(([id, p]) => p.status === status && !local.has(Number(id)))
+      .map(([id, p]) => ({ num: Number(id), title: p.title, difficulty: p.difficulty?.toLowerCase() || null, last: lastAc(Number(id)) }))
+      .sort((a, b) => a.num - b.num);
+
+  return {
+    syncedAt: day(Date.parse(subs.syncedAt) / 1000),
+    totalSubmits: subs.submissions.length,
+    totalAc: Object.values(cat.byId).filter((p) => p.status === 'ac').length,
+    days,
+    acNoLocal: remote('ac'),
+    notacNoLocal: remote('notac'),
+  };
+}

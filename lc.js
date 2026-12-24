@@ -12,6 +12,7 @@ const DEFAULT_UA =
 // 本機狀態（題目清單快取、上次送出時間），不 commit
 const STATE_DIR = join(ROOT, '.lc');
 const CATALOG_FILE = join(STATE_DIR, 'problems.json');
+const SUBMISSIONS_FILE = join(STATE_DIR, 'submissions.json');
 const LAST_RUN_FILE = join(STATE_DIR, 'last-run');
 
 const LEVELS = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
@@ -128,9 +129,10 @@ async function loadCatalog(auth, refresh = false) {
       slug: p.stat.question__title_slug,
       title: p.stat.question__title,
       difficulty: LEVELS[p.difficulty.level],
+      status: p.status, // 'ac' | 'notac' | null（帳號上的狀態，抓的當下）
     };
   }
-  catalog = { fetchedAt: new Date().toISOString(), byId };
+  catalog = { fetchedAt: new Date().toISOString(), user: data.user_name || null, byId };
   catalogRefreshed = true;
   mkdirSync(STATE_DIR, { recursive: true });
   writeFileSync(CATALOG_FILE, JSON.stringify(catalog));
@@ -745,6 +747,59 @@ async function submit(arg) {
   console.log(`  ${url}`);
 }
 
+const SUBMISSION_LIST_QUERY = `query submissionList($offset: Int!, $limit: Int!) {
+  submissionList(offset: $offset, limit: $limit) {
+    hasNext
+    submissions { id statusDisplay lang timestamp titleSlug runtime memory }
+  }
+}`;
+const SUBMISSION_PAGE = 20;
+
+// 把帳號的解題狀態和提交紀錄存到 .lc/（給刷題報告用）
+// 預設只抓上次之後的新提交；--full 全部重抓。中途失敗不寫檔，下次重跑即可
+async function sync(...flags) {
+  const auth = getAuth();
+  const cat = await loadCatalog(auth, true);
+  if (!cat.user) fail('未登入：Cookie 無效或已過期，請重新從瀏覽器取得。');
+
+  let old = [];
+  if (!flags.includes('--full') && existsSync(SUBMISSIONS_FILE)) {
+    old = JSON.parse(readFileSync(SUBMISSIONS_FILE, 'utf8')).submissions || [];
+  }
+  const known = new Set(old.map((s) => s.id));
+  const fresh = [];
+  for (let offset = 0; ; offset += SUBMISSION_PAGE) {
+    if (offset) await sleep(1500);
+    const { submissionList: page } = await graphql(auth, SUBMISSION_LIST_QUERY, { offset, limit: SUBMISSION_PAGE });
+    if (!page) fail('拿不到提交紀錄（submissionList 是空的）。');
+    let reachedKnown = false;
+    for (const s of page.submissions) {
+      if (known.has(s.id)) {
+        reachedKnown = true;
+        break;
+      }
+      fresh.push({
+        id: s.id,
+        slug: s.titleSlug,
+        status: s.statusDisplay,
+        lang: s.lang,
+        ts: Number(s.timestamp),
+        runtime: s.runtime,
+        memory: s.memory,
+      });
+    }
+    process.stdout.write(`\r讀取提交紀錄：新增 ${fresh.length} 筆`);
+    if (reachedKnown || !page.hasNext) break;
+  }
+  console.log();
+
+  const submissions = [...fresh, ...old];
+  writeFileSync(SUBMISSIONS_FILE, JSON.stringify({ syncedAt: new Date().toISOString(), submissions }));
+  const ac = Object.values(cat.byId).filter((p) => p.status === 'ac').length;
+  const notac = Object.values(cat.byId).filter((p) => p.status === 'notac').length;
+  console.log(`已同步：帳號已解 ${ac} 題、試過未通過 ${notac} 題，提交紀錄共 ${submissions.length} 筆（新增 ${fresh.length}）`);
+}
+
 async function progress() {
   const auth = getAuth();
   const data = await request(auth, 'GET', '/api/problems/all/');
@@ -782,7 +837,7 @@ function relative(file) {
   return file.startsWith(ROOT + '/') ? file.slice(ROOT.length + 1) : file;
 }
 
-const COMMANDS = { whoami, pick, fetch: fetchCmd, test, verify, submit, progress };
+const COMMANDS = { whoami, pick, fetch: fetchCmd, test, verify, submit, sync, progress };
 
 function usage() {
   console.log(`用法：node lc.js <指令>
@@ -793,6 +848,7 @@ function usage() {
   test [題目]               送官方範例 + 檔頭【測資】遠端執行（不算正式提交）
   verify [題目]             只核對檔頭【測資】的預期答案對不對
   submit [題目]             正式提交並顯示結果
+  sync [--full]             同步帳號的解題狀態和提交紀錄到 .lc/（給刷題報告用）
   progress                  顯示各難度已解題數，以及已解、試過未過的題目
 
 <題目> 可以是題號（56）、slug（merge-intervals）或檔案路徑。

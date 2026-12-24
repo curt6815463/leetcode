@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>刷題報告</title>
+<meta name="claude:search" content="個人 LeetCode 刷題紀錄報告。上方是深藍色標題列和題數統計，接著是類似 GitHub 的提交日曆熱力圖、依解法標籤分類的難度長條圖，點標籤可以篩選下方題目表。表格列出每題的難度、標籤、提交次數和開始日期，最後比對 LeetCode 帳號和本地檔案的差異。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -9,9 +13,10 @@
    COLOUR oxford blue band, white panels, easy teal / medium amber / hard magenta
    TYPE Red Hat Display + Red Hat Text
    LAYOUT laptop: blue band with title and figures, tag bars full width, list below; phone: same order stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--panel:light-dark(#f4f6fb,#0f1a38);--ink:light-dark(#0e1833,#e8ecf6);--soft:light-dark(#5a6684,#9aa6c4);--line:light-dark(#dfe4ef,#1f2b4d);--easy:#1f9e89;--medium:#e89a00;--hard:#e0115f;--none:light-dark(#b8c0d4,#46557a);--sel:light-dark(#0b1f4b,#e8ecf6)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--panel:light-dark(#f4f6fb,#0f1a38);--ink:light-dark(#0e1833,#e8ecf6);--soft:light-dark(#5a6684,#9aa6c4);--line:light-dark(#dfe4ef,#1f2b4d);--easy:#1f9e89;--medium:#e89a00;--hard:#e0115f;--none:light-dark(#b8c0d4,#46557a);--sel:light-dark(#0b1f4b,#e8ecf6);--h0:light-dark(#e6eaf3,#18244a);--h1:light-dark(#b6d5f8,#1757ac);--h2:light-dark(#6aabf1,#257de0);--h3:light-dark(#257de0,#519ced);--h4:light-dark(#0f4a96,#9dc8f7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
@@ -62,6 +67,36 @@ td.date{white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}
 .tagbtn.on{color:var(--hard);font-weight:600}
 .untag{font-size:13px;color:var(--hard)}
 .empty{padding:32px;text-align:center;color:var(--soft);background:var(--bg);border-radius:8px}
+/* 提交日曆：單一藍色由淺到深 = 提交次數由少到多 */
+.calstats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 16px;font-size:15px}
+.calstats b{font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:2.2em auto;gap:4px 8px;width:max-content}
+.months{grid-column:2;display:grid;grid-template-columns:repeat(26,13px);column-gap:3px;font-size:12px;color:var(--soft);height:16px}
+.months span{white-space:nowrap}
+.wdays{display:grid;grid-template-rows:repeat(7,13px);row-gap:3px;font-size:11px;color:var(--soft);line-height:13px}
+.cells{display:grid;grid-template-rows:repeat(7,13px);grid-template-columns:repeat(26,13px);gap:3px}
+.cell{border-radius:3px;background:var(--h0);outline-offset:1px}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--sel)}
+.l1{background:var(--h1)}.l2{background:var(--h2)}.l3{background:var(--h3)}.l4{background:var(--h4)}
+.scale{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--soft);margin-top:10px}
+.scale i{display:inline-block;width:13px;height:13px;border-radius:3px}
+.scale span{margin:0 4px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;z-index:5}
+/* 帳號 vs repo */
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.gap{background:var(--panel);border-radius:8px;padding:16px 18px}
+.gap h3{font:700 17px/1.3 "Red Hat Display",sans-serif;margin:0 0 4px}
+.gap p{color:var(--soft);font-size:14px;margin:0 0 10px}
+.gap ul{list-style:none;margin:0;padding:0;font-size:15px}
+.gap li{padding:4px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+.gap li:first-child{border-top:0}
+.gap li .note{margin-left:auto}
+.gap details summary{cursor:pointer;color:var(--soft);font-size:14px;margin-bottom:6px}
+.note{font-size:13px;color:var(--soft);white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:0 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;margin-left:4px}
+.badge.ok{border-color:var(--easy)}
+.badge.warn{border-color:var(--hard)}
+td.subs{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:700px){header .wrap{grid-template-columns:1fr}.figs{gap:20px}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;gap:4px;border-bottom:1px solid var(--line)}.stack td{padding:0;border:0}.stack td.num{display:none}.bar{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 2em}}
 </style>
@@ -73,6 +108,18 @@ td.date{white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}
   </div>
   <div class="figs" id="figs"></div>
 </div></header>
+
+<section class="band" id="calSec" hidden><div class="wrap">
+  <h2>提交日曆</h2>
+  <p class="hint" id="calHint"></p>
+  <div class="calstats" id="calstats"></div>
+  <div class="scroll"><div class="cal">
+    <div class="months" id="months"></div>
+    <div class="wdays"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
+    <div class="cells" id="cells" role="img"></div>
+  </div></div>
+  <div class="scale" aria-hidden="true"><span>少</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><span>多</span></div>
+</div></section>
 
 <section class="band"><div class="wrap">
   <h2>標籤</h2>
@@ -89,14 +136,22 @@ td.date{white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}
     <button class="clear" id="clear" hidden>清除篩選</button>
     <span class="count" id="count"></span>
   </div>
-  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>題目</th><th>難度</th><th>標籤</th><th>開始日期</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>題目</th><th>難度</th><th>標籤</th><th id="subTh" hidden>提交</th><th>開始日期</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="empty" id="empty" hidden>沒有符合的題目</div>
 </div></section>
+
+<section class="band" id="gapSec" hidden><div class="wrap">
+  <h2>帳號和 repo 對照</h2>
+  <p class="hint" id="gapHint"></p>
+  <div class="gaps" id="gaps"></div>
+</div></section>
+<div id="tip" hidden></div>
 
 <script>
 {
 const DATA = /*__DATA__*/null;
 const P = DATA.problems;
+const A = DATA.account;
 const DIFFS = ['easy', 'medium', 'hard'];
 const DN = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 const UNTAGGED = '（未標記）';
@@ -115,6 +170,7 @@ document.getElementById('figs').innerHTML = [
   [dc('medium'), 'Medium', 'var(--medium)'],
   [dc('hard'), 'Hard', 'var(--hard)'],
   [allTags.size, '個標籤'],
+  ...(DATA.account ? [[P.filter((p) => p.account?.firstTry).length, '題一次過']] : []),
   [P.filter((p) => p.added && p.added >= weekAgo).length, '近 7 天新題'],
 ].map(([n, l, c]) => `<div class="fig"><b>${n}</b><span>${c ? `<i style="background:${c}"></i>` : ''}${l}</span></div>`).join('');
 
@@ -151,12 +207,105 @@ function drawRows() {
     <td data-l=""><span class="t">${p.num}. ${esc(p.title)}</span>${p.versions.length > 1 ? ` <span class="ver">${p.versions.length} 個版本</span>` : ''}<span class="folder">${esc(p.folder)}</span></td>
     <td><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span></td>
     <td>${p.tags.length ? p.tags.map((t) => `<button class="tagbtn${state.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('') : '<span class="untag">未標記</span>'}</td>
+    ${A ? `<td class="subs">${subCell(p)}</td>` : ''}
     <td class="date">${p.added || ''}</td></tr>`).join('');
   document.getElementById('empty').hidden = rows.length > 0;
   document.getElementById('count').textContent = `${rows.length} / ${P.length} 題`;
   const sel = [...state.tags].map((t) => (t === UNTAGGED ? t : '#' + t));
   document.getElementById('listTitle').textContent = sel.length ? sel.join(' + ') : '全部題目';
   document.getElementById('clear').hidden = !(state.tags.size || state.diff || state.q);
+}
+
+// ---------- 帳號資料（node lc.js sync） ----------
+
+function subCell(p) {
+  const a = p.account;
+  if (!a) return '';
+  if (!a.submits) return `<span class="note">${a.status === 'ac' ? '帳號已解' : '沒提交過'}</span>`;
+  let html = `${a.submits} 次`;
+  if (a.firstTry) html += '<span class="badge ok">一次過</span>';
+  else if (a.tries) html += `<span class="badge">第 ${a.tries} 次 AC</span>`;
+  else html += '<span class="badge warn">未 AC</span>';
+  if (a.earlierAc) html += `<span class="note"> · ${a.earlierAc.slice(0, 4)} 也解過</span>`;
+  return html;
+}
+
+function drawCalendar() {
+  const DAY = 864e5;
+  const [y, m, d] = DATA.generated.split('-').map(Number);
+  const end = Date.UTC(y, m - 1, d);
+  const start = end - (new Date(end).getUTCDay() + 7 * 25) * DAY; // 26 週，從星期日開始
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
+  const cells = [];
+  const months = [];
+  for (let t = start, i = 0; t <= end; t += DAY, i++) {
+    const key = iso(t);
+    const v = A.days[key] || { n: 0, ac: 0 };
+    const col = Math.floor(i / 7) + 1;
+    if (new Date(t).getUTCDate() === 1) months.push({ col, label: `${new Date(t).getUTCMonth() + 1} 月` });
+    const tip = `${key}：${v.n ? `提交 ${v.n} 次，AC ${v.ac} 次` : '沒有提交'}`;
+    cells.push(`<span class="cell l${level(v.n)}" style="grid-column:${col};grid-row:${(i % 7) + 1}" tabindex="0" data-tip="${tip}" aria-label="${tip}"></span>`);
+  }
+  if (!months.length || months[0].col > 3) months.unshift({ col: 1, label: `${new Date(start).getUTCMonth() + 1} 月` });
+  document.getElementById('cells').innerHTML = cells.join('');
+  document.getElementById('cells').setAttribute('aria-label', '近 26 週每天的提交次數');
+  document.getElementById('months').innerHTML = months.map((mo) => `<span style="grid-column:${mo.col}">${mo.label}</span>`).join('');
+
+  const count = (days) => {
+    let n = 0, active = 0, ac = 0;
+    for (let t = end - (days - 1) * DAY; t <= end; t += DAY) {
+      const v = A.days[iso(t)];
+      if (v) { n += v.n; ac += v.ac; active++; }
+    }
+    return { n, active, ac };
+  };
+  let streak = 0;
+  let t = A.days[iso(end)] ? end : end - DAY; // 今天還沒刷不算斷
+  while (A.days[iso(t)]) { streak++; t -= DAY; }
+  const m30 = count(30);
+  document.getElementById('calstats').innerHTML = [
+    ['連續', `${streak} 天`],
+    ['近 30 天提交', `${m30.n} 次`],
+    ['近 30 天有刷的日子', `${m30.active} 天`],
+    ['帳號已解', `${A.totalAc} 題`],
+  ].map(([l, v]) => `<span>${l} <b>${v}</b></span>`).join('');
+  document.getElementById('calHint').textContent = `帳號資料 ${A.syncedAt} 同步，共 ${A.totalSubmits} 筆提交。滑過格子看當天提交次數。`;
+  document.getElementById('calSec').hidden = false;
+
+  const tipEl = document.getElementById('tip');
+  const show = (e) => {
+    const c = e.target.closest('.cell');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    tipEl.textContent = c.dataset.tip;
+    tipEl.hidden = false;
+    const w = tipEl.offsetWidth;
+    tipEl.style.left = `${Math.max(8, Math.min(window.scrollX + r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8))}px`;
+    tipEl.style.top = `${window.scrollY + r.top - tipEl.offsetHeight - 6}px`;
+  };
+  const hide = () => { tipEl.hidden = true; };
+  const cellsEl = document.getElementById('cells');
+  cellsEl.addEventListener('mouseover', show);
+  cellsEl.addEventListener('focusin', show);
+  cellsEl.addEventListener('mouseleave', hide);
+  cellsEl.addEventListener('focusout', hide);
+}
+
+function drawGaps() {
+  const item = (p, note) => `<li><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span><span>${p.num}. ${esc(p.title)}</span>${note ? `<span class="note">${esc(note)}</span>` : ''}</li>`;
+  const list = (items, empty) => (items.length ? `<ul>${items.join('')}</ul>` : `<p>${empty}</p>`);
+  const localNotAc = P.filter((p) => p.account && p.account.status !== 'ac');
+  const old = A.acNoLocal;
+  document.getElementById('gaps').innerHTML = `
+    <div class="gap"><h3>repo 有、帳號還沒 AC（${localNotAc.length}）</h3><p>寫完還沒提交，或提交了還沒過。</p>
+      ${list(localNotAc.map((p) => item(p, p.account.status === 'notac' ? '試過未通過' : '沒提交過')), '都 AC 了')}</div>
+    <div class="gap"><h3>帳號試過未通過（${A.notacNoLocal.length}）</h3><p>LeetCode 上試過但沒過，repo 裡也沒有檔案。</p>
+      ${list(A.notacNoLocal.map((p) => item(p)), '沒有')}</div>
+    <div class="gap"><h3>帳號解過、repo 沒有（${old.length}）</h3><p>以前在 LeetCode 上解過，想重刷可以用 /new-problem 開題。</p>
+      ${old.length ? `<details><summary>展開 ${old.length} 題</summary>${list(old.map((p) => item(p, p.last ? `${p.last.slice(0, 4)} 解過` : '')), '')}</details>` : '<p>沒有</p>'}</div>`;
+  document.getElementById('gapHint').textContent = '比對 LeetCode 帳號的解題狀態和這個 repo 裡的檔案。';
+  document.getElementById('gapSec').hidden = false;
 }
 
 function render() { drawBars(); drawChips(); drawRows(); }
@@ -178,6 +327,11 @@ document.addEventListener('click', (e) => {
   }
 });
 document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; drawRows(); });
+if (A) {
+  document.getElementById('subTh').hidden = false;
+  drawCalendar();
+  drawGaps();
+}
 render();
 }
 </script>
