@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>刷題報告</title>
+<meta name="claude:search" content="個人 LeetCode 刷題紀錄報告。上方是深藍色標題列和題數統計，接著是今天該複習的題目卡片（間隔重複排程）、類似 GitHub 的提交日曆熱力圖、依解法標籤分類的難度長條圖和各主題熟練度。點標籤可以篩選下方題目表，表格列出每題的難度、標籤、提交次數、熟練度和下次複習日，最後比對 LeetCode 帳號和本地檔案的差異。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal study log
+   IDEA a workbook index: every hashtag is a tab, its length is how much you've practised it
+   PICTURE the tag bars, each split by difficulty, clicking one filters the problem list
+   COLOUR oxford blue band, white panels, easy teal / medium amber / hard magenta
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT laptop: blue band with title and figures, tag bars full width, list below; phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--panel:light-dark(#f4f6fb,#0f1a38);--ink:light-dark(#0e1833,#e8ecf6);--soft:light-dark(#5a6684,#9aa6c4);--line:light-dark(#dfe4ef,#1f2b4d);--easy:#1f9e89;--medium:#e89a00;--hard:#e0115f;--none:light-dark(#b8c0d4,#46557a);--sel:light-dark(#0b1f4b,#e8ecf6);--h0:light-dark(#e6eaf3,#18244a);--h1:light-dark(#b6d5f8,#1757ac);--h2:light-dark(#6aabf1,#257de0);--h3:light-dark(#257de0,#519ced);--h4:light-dark(#0f4a96,#9dc8f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,48px))}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font:700 clamp(34px,5vw,48px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:#b9c4e0;margin:8px 0 0;font-size:15px}
+.figs{display:flex;flex-wrap:wrap;gap:28px}
+.fig b{display:block;font:700 34px/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:#b9c4e0;white-space:nowrap}
+.fig i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:1px}
+h2{font:700 24px/1.2 "Red Hat Display",sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin-bottom:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));column-gap:48px;row-gap:2px}
+.bar{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 2.2em;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:40px}
+.bar:hover{background:var(--panel)}
+.bar:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.bar[aria-pressed=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--sel)}
+.bar .name{font-weight:600;overflow-wrap:anywhere}
+.track{display:flex;height:16px;border-radius:3px;overflow:hidden}
+.track span{height:100%}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.list{background:var(--panel)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.tools input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:min(100%,280px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--soft)}
+.chip.on{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.clear{font:inherit;font-size:14px;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:6px}
+.count{color:var(--soft);font-size:14px;margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--bg);border-radius:8px;overflow:hidden}
+th{font-size:13px;font-weight:600;color:var(--soft);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+td.date{white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}
+.t{font-weight:500}
+.folder{display:block;font-size:13px;color:var(--soft)}
+.ver{font-size:13px;color:var(--soft);white-space:nowrap}
+.diff{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px;color:#fff;white-space:nowrap}
+.d-easy{background:var(--easy)}.d-medium{background:var(--medium)}.d-hard{background:var(--hard)}.d-none{background:var(--none)}
+.tagbtn{font:inherit;font-size:14px;background:none;border:0;padding:0 6px 0 0;color:var(--ink);cursor:pointer}
+.tagbtn:hover{text-decoration:underline}
+.tagbtn.on{color:var(--hard);font-weight:600}
+.untag{font-size:13px;color:var(--hard)}
+.empty{padding:32px;text-align:center;color:var(--soft);background:var(--bg);border-radius:8px}
+/* 提交日曆：單一藍色由淺到深 = 提交次數由少到多 */
+.calstats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 16px;font-size:15px}
+.calstats b{font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:2.2em auto;gap:4px 8px;width:max-content}
+.months{grid-column:2;display:grid;grid-template-columns:repeat(26,13px);column-gap:3px;font-size:12px;color:var(--soft);height:16px}
+.months span{white-space:nowrap}
+.wdays{display:grid;grid-template-rows:repeat(7,13px);row-gap:3px;font-size:11px;color:var(--soft);line-height:13px}
+.cells{display:grid;grid-template-rows:repeat(7,13px);grid-template-columns:repeat(26,13px);gap:3px}
+.cell{border-radius:3px;background:var(--h0);outline-offset:1px}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--sel)}
+.l1{background:var(--h1)}.l2{background:var(--h2)}.l3{background:var(--h3)}.l4{background:var(--h4)}
+.scale{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--soft);margin-top:10px}
+.scale i{display:inline-block;width:13px;height:13px;border-radius:3px}
+.scale span{margin:0 4px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;z-index:5}
+/* 帳號 vs repo */
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.gap{background:var(--panel);border-radius:8px;padding:16px 18px}
+.gap h3{font:700 17px/1.3 "Red Hat Display",sans-serif;margin:0 0 4px}
+.gap p{color:var(--soft);font-size:14px;margin:0 0 10px}
+.gap ul{list-style:none;margin:0;padding:0;font-size:15px}
+.gap li{padding:4px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+.gap li:first-child{border-top:0}
+.gap li .note{margin-left:auto}
+.gap details summary{cursor:pointer;color:var(--soft);font-size:14px;margin-bottom:6px}
+.note{font-size:13px;color:var(--soft);white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:0 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;margin-left:4px}
+.badge.ok{border-color:var(--easy)}
+.badge.warn{border-color:var(--hard)}
+td.subs{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 今天複習、主題熟練度 */
+.due{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.card{background:var(--panel);border-radius:8px;padding:14px 16px;display:grid;gap:6px}
+.card .t{font-weight:600}
+.card .meta{font-size:14px;color:var(--soft)}
+.card code{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;justify-self:start}
+.late{font-weight:600;color:var(--hard)}
+.dots{display:inline-flex;gap:3px;vertical-align:-1px}
+.dots i{width:9px;height:9px;border-radius:2px;background:var(--h0)}
+.dots i.on{background:var(--h3)}
+.more{margin:14px 0 0;color:var(--soft);font-size:14px}
+.mastery{display:grid;gap:2px}
+.mrow{display:grid;grid-template-columns:14em minmax(0,1fr) 5.5em 5.5em 4.5em;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;font-size:15px}
+.mrow.head{font-size:13px;color:var(--soft);font-weight:600}
+.mrow .num{text-align:right;font-variant-numeric:tabular-nums}
+.mtrack{height:12px;border-radius:3px;background:var(--h0);overflow:hidden}
+.mtrack span{display:block;height:100%;background:var(--h3);border-radius:0 3px 3px 0}
+td.rev{white-space:nowrap;font-size:14px}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) 4em 4em 3.5em}.mrow .mtrack{display:none}}
+@media(max-width:700px){header .wrap{grid-template-columns:1fr}.figs{gap:20px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;gap:4px;border-bottom:1px solid var(--line)}.stack td{padding:0;border:0}.stack td.num{display:none}.bar{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 2em}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div>
+    <h1>刷題報告</h1>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band" id="dueSec"><div class="wrap">
+  <h2 id="dueTitle">今天複習</h2>
+  <p class="hint" id="dueHint"></p>
+  <div class="due" id="due"></div>
+  <p class="more" id="dueMore"></p>
+</div></section>
+
+<section class="band" id="calSec" hidden><div class="wrap">
+  <h2>提交日曆</h2>
+  <p class="hint" id="calHint"></p>
+  <div class="calstats" id="calstats"></div>
+  <div class="scroll"><div class="cal">
+    <div class="months" id="months"></div>
+    <div class="wdays"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
+    <div class="cells" id="cells" role="img"></div>
+  </div></div>
+  <div class="scale" aria-hidden="true"><span>少</span><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><span>多</span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>標籤</h2>
+  <p class="hint">點一個標籤篩選下方題目，可以多選（同時符合）。</p>
+  <div class="legend"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--medium)"></i>Medium</span><span><i style="background:var(--hard)"></i>Hard</span><span><i style="background:var(--none)"></i>未標難度</span></div>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>主題熟練度</h2>
+  <p class="hint" id="mHint">每個主題資料夾的平均熟練度（0～5，越高代表隔越久還記得），熟練度最低的排最上面。</p>
+  <div class="mastery" id="mastery"></div>
+</div></section>
+
+<section class="band list"><div class="wrap">
+  <h2 id="listTitle">全部題目</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜尋題號或題名" aria-label="搜尋題號或題名">
+    <div class="chips" id="dchips"></div>
+    <button class="clear" id="clear" hidden>清除篩選</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>題目</th><th>難度</th><th>標籤</th><th id="subTh" hidden>提交</th><th>複習</th><th>開始日期</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="empty" id="empty" hidden>沒有符合的題目</div>
+</div></section>
+
+<section class="band" id="gapSec" hidden><div class="wrap">
+  <h2>帳號和 repo 對照</h2>
+  <p class="hint" id="gapHint"></p>
+  <div class="gaps" id="gaps"></div>
+</div></section>
+<div id="tip" hidden></div>
+
+<script>
+{
+const DATA = {"generated":"2026-12-24","problems":[{"num":19,"title":"Remove Nth Node From End of List","difficulty":"medium","folder":"Linked List 鏈結串列","tags":["鏈結串列","快慢指針","dummy節點"],"versions":["Linked List 鏈結串列/19. Remove Nth Node From End of List（Medium）.js"],"added":"2026-12-01","newest":"Linked List 鏈結串列/19. Remove Nth Node From End of List（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-01","start":"2026-12-01","last":"2026-12-01","earlierAc":null},"review":{"level":1,"last":"2026-12-01","due":"2026-12-04","overdue":20,"reason":null},"statusTags":[]},{"num":21,"title":"Merge Two Sorted Lists","difficulty":"easy","folder":"Linked List 鏈結串列","tags":["鏈結串列","dummy節點"],"versions":["Linked List 鏈結串列/21. Merge Two Sorted Lists（Easy）.js"],"added":"2026-11-30","newest":"Linked List 鏈結串列/21. Merge Two Sorted Lists（Easy）.js","account":{"status":"ac","submits":3,"tries":1,"firstTry":true,"ac":"2026-11-30","start":"2026-11-30","last":"2026-11-30","earlierAc":"2024-04-07"},"review":{"level":1,"last":"2026-11-30","due":"2026-12-03","overdue":21,"reason":null},"statusTags":[]},{"num":33,"title":"Search in Rotated Sorted Array","difficulty":"medium","folder":"Binary Search 二分搜尋","tags":["二分搜尋","找左邊界","精確查找","旋轉陣列"],"versions":["Binary Search 二分搜尋/33. Search in Rotated Sorted Array（Medium）.js"],"added":"2026-11-21","newest":"Binary Search 二分搜尋/33. Search in Rotated Sorted Array（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-21","start":"2026-11-21","last":"2026-11-21","earlierAc":null},"review":{"level":1,"last":"2026-11-21","due":"2026-11-24","overdue":30,"reason":null},"statusTags":[]},{"num":34,"title":"Find First and Last Position of Element in Sorted Array","difficulty":"medium","folder":"Binary Search 二分搜尋","tags":["二分搜尋","找左邊界","精確查找"],"versions":["Binary Search 二分搜尋/34. Find First and Last Position of Element in Sorted Array（Medium）-2.js","Binary Search 二分搜尋/34. Find First and Last Position of Element in Sorted Array（Medium）.js"],"added":"2026-11-19","newest":"Binary Search 二分搜尋/34. Find First and Last Position of Element in Sorted Array（Medium）-2.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-19","start":"2026-11-19","last":"2026-11-20","earlierAc":null},"review":{"level":2,"last":"2026-11-20","due":"2026-11-27","overdue":27,"reason":null},"statusTags":[]},{"num":35,"title":"Search Insert Position","difficulty":"easy","folder":"Binary Search 二分搜尋","tags":["二分搜尋","找左邊界"],"versions":["Binary Search 二分搜尋/35. Search Insert Position.js"],"added":"2026-11-18","newest":"Binary Search 二分搜尋/35. Search Insert Position.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-18","start":"2026-11-18","last":"2026-11-18","earlierAc":"2022-08-04"},"review":{"level":1,"last":"2026-11-18","due":"2026-11-21","overdue":33,"reason":null},"statusTags":[]},{"num":49,"title":"Group Anagrams","difficulty":"medium","folder":"Hash Map 雜湊表","tags":["雜湊表","Map分組"],"versions":["Hash Map 雜湊表/49. Group Anagrams（Medium）.js"],"added":"2026-11-13","newest":"Hash Map 雜湊表/49. Group Anagrams（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-13","start":"2026-11-13","last":"2026-11-13","earlierAc":null},"review":{"level":1,"last":"2026-11-13","due":"2026-11-16","overdue":38,"reason":null},"statusTags":[]},{"num":53,"title":"Maximum Subarray","difficulty":"medium","folder":"Running Best 一次遍歷維護最佳值","tags":["一次遍歷","Kadane"],"versions":["Running Best 一次遍歷維護最佳值/53. Maximum Subarray（Medium）.js"],"added":"2026-11-16","newest":"Running Best 一次遍歷維護最佳值/53. Maximum Subarray（Medium）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-16","start":"2026-11-16","last":"2026-11-28","earlierAc":null},"review":{"level":2,"last":"2026-11-28","due":"2026-12-05","overdue":19,"reason":null},"statusTags":[]},{"num":56,"title":"Merge Intervals","difficulty":"medium","folder":"Intervals 區間","tags":["區間","排序","合併區間"],"versions":["Intervals 區間/56. Merge Intervals（Medium）.js"],"added":"2026-12-23","newest":"Intervals 區間/56. Merge Intervals（Medium）.js","account":{"status":"ac","submits":3,"tries":1,"firstTry":true,"ac":"2026-12-23","start":"2026-12-23","last":"2026-12-23","earlierAc":null},"review":{"level":1,"last":"2026-12-23","due":"2026-12-26","overdue":-2,"reason":null},"statusTags":[]},{"num":62,"title":"Unique Paths","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","二維dp"],"versions":["Dynamic Programming 動態規劃/62. Unique Paths（Medium）.js"],"added":"2026-12-04","newest":"Dynamic Programming 動態規劃/62. Unique Paths（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-04","start":"2026-12-04","last":"2026-12-04","earlierAc":null},"review":{"level":1,"last":"2026-12-04","due":"2026-12-07","overdue":17,"reason":null},"statusTags":[]},{"num":64,"title":"Minimum Path Sum","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","二維dp"],"versions":["Dynamic Programming 動態規劃/64. Minimum Path Sum（Medium）.js"],"added":"2026-12-05","newest":"Dynamic Programming 動態規劃/64. Minimum Path Sum（Medium）.js","account":{"status":"ac","submits":2,"tries":2,"firstTry":false,"ac":"2026-12-05","start":"2026-12-05","last":"2026-12-05","earlierAc":null},"review":{"level":0,"last":"2026-12-05","due":"2026-12-06","overdue":18,"reason":null},"statusTags":[]},{"num":70,"title":"Climbing Stairs","difficulty":"easy","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp","滾動變數"],"versions":["Dynamic Programming 動態規劃/70. Climbing Stairs（Easy）.js"],"added":"2026-12-03","newest":"Dynamic Programming 動態規劃/70. Climbing Stairs（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-03","start":"2026-12-03","last":"2026-12-03","earlierAc":null},"review":{"level":1,"last":"2026-12-03","due":"2026-12-06","overdue":18,"reason":null},"statusTags":[]},{"num":74,"title":"Search a 2D Matrix","difficulty":"medium","folder":"Binary Search 二分搜尋","tags":["二分搜尋","找左邊界","精確查找"],"versions":["Binary Search 二分搜尋/74. Search a 2D Matrix（Medium）.js"],"added":"2026-12-22","newest":"Binary Search 二分搜尋/74. Search a 2D Matrix（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-22","start":"2026-12-22","last":"2026-12-22","earlierAc":null},"review":{"level":1,"last":"2026-12-22","due":"2026-12-25","overdue":-1,"reason":null},"statusTags":[]},{"num":78,"title":"Subsets","difficulty":"medium","folder":"Backtracking 回溯","tags":["回溯","選或不選","DFS"],"versions":["Backtracking 回溯/78. Subsets（Medium）.js"],"added":"2026-12-24","newest":"Backtracking 回溯/78. Subsets（Medium）.js","account":{"status":"ac","submits":6,"tries":3,"firstTry":false,"ac":"2026-12-24","start":"2026-12-24","last":"2026-12-24","earlierAc":null},"review":{"level":0,"last":"2026-12-24","due":"2026-12-25","overdue":-1,"reason":null},"statusTags":[]},{"num":100,"title":"Same Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","BFS","雙樹同步","遞迴"],"versions":["Binary Tree 二元樹/100. Same Tree 迭代.js","Binary Tree 二元樹/100. Same Tree.js"],"added":"2026-11-11","newest":"Binary Tree 二元樹/100. Same Tree 迭代.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-11","start":"2026-11-11","last":"2026-11-11","earlierAc":"2024-02-26"},"review":{"level":1,"last":"2026-11-11","due":"2026-11-14","overdue":40,"reason":null},"statusTags":[]},{"num":101,"title":"Symmetric Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","BFS","雙樹同步"],"versions":["Binary Tree 二元樹/101. Symmetric Tree 拆很係解法.js","Binary Tree 二元樹/101. Symmetric Tree.js"],"added":"2026-11-12","newest":"Binary Tree 二元樹/101. Symmetric Tree 拆很係解法.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-12","start":"2026-11-12","last":"2026-11-12","earlierAc":null},"review":{"level":1,"last":"2026-11-12","due":"2026-11-15","overdue":39,"reason":null},"statusTags":[]},{"num":102,"title":"Binary Tree Level Order Traversal","difficulty":"medium","folder":"Binary Tree 二元樹","tags":["二元樹","BFS","逐層走訪"],"versions":["Binary Tree 二元樹/102. Binary Tree Level Order Traversal.js"],"added":"2026-11-13","newest":"Binary Tree 二元樹/102. Binary Tree Level Order Traversal.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-13","start":"2026-11-13","last":"2026-11-13","earlierAc":null},"review":{"level":1,"last":"2026-11-13","due":"2026-11-16","overdue":38,"reason":null},"statusTags":[]},{"num":104,"title":"Maximum Depth of Binary Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","BFS","逐層走訪","遞迴","後序遍歷"],"versions":["Binary Tree 二元樹/104. Maximum Depth of Binary Tree（Easy) 用 queue.js","Binary Tree 二元樹/104. Maximum Depth of Binary Tree（Easy）.js"],"added":"2026-11-09","newest":"Binary Tree 二元樹/104. Maximum Depth of Binary Tree（Easy) 用 queue.js","account":{"status":"ac","submits":4,"tries":1,"firstTry":true,"ac":"2026-11-09","start":"2026-11-09","last":"2026-11-09","earlierAc":null},"review":{"level":1,"last":"2026-11-09","due":"2026-11-12","overdue":42,"reason":null},"statusTags":[]},{"num":110,"title":"Balanced Binary Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","遞迴","後序遍歷"],"versions":["Binary Tree 二元樹/110. Balanced Binary Tree（Easy）.js"],"added":"2026-11-29","newest":"Binary Tree 二元樹/110. Balanced Binary Tree（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-29","start":"2026-11-29","last":"2026-11-29","earlierAc":null},"review":{"level":1,"last":"2026-11-29","due":"2026-12-02","overdue":22,"reason":null},"statusTags":[]},{"num":111,"title":"Minimum Depth of Binary Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","BFS","逐層走訪"],"versions":["Binary Tree 二元樹/111. Minimum Depth of Binary Tree（Easy）.js"],"added":"2026-11-27","newest":"Binary Tree 二元樹/111. Minimum Depth of Binary Tree（Easy）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-27","start":"2026-11-27","last":"2026-11-27","earlierAc":null},"review":{"level":1,"last":"2026-11-27","due":"2026-11-30","overdue":24,"reason":null},"statusTags":[]},{"num":112,"title":"Path Sum","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","DFS"],"versions":["Binary Tree 二元樹/112. Path Sum（Easy）.js"],"added":"2026-11-27","newest":"Binary Tree 二元樹/112. Path Sum（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-27","start":"2026-11-27","last":"2026-11-27","earlierAc":null},"review":{"level":1,"last":"2026-11-27","due":"2026-11-30","overdue":24,"reason":null},"statusTags":[]},{"num":121,"title":"Best Time to Buy and Sell Stock","difficulty":"easy","folder":"Running Best 一次遍歷維護最佳值","tags":["一次遍歷","前方最佳值"],"versions":["Running Best 一次遍歷維護最佳值/121. Best Time to Buy and Sell Stock（Easy）.js"],"added":"2026-11-03","newest":"Running Best 一次遍歷維護最佳值/121. Best Time to Buy and Sell Stock（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-03","start":"2026-11-03","last":"2026-11-03","earlierAc":"2023-10-14"},"review":{"level":1,"last":"2026-11-03","due":"2026-11-06","overdue":48,"reason":null},"statusTags":[]},{"num":125,"title":"Valid Palindrome","difficulty":"easy","folder":"Two Pointers 雙指針","tags":["雙指針","左右指針"],"versions":["Two Pointers 雙指針/125. Valid Palindrome.js"],"added":"2026-11-03","newest":"Two Pointers 雙指針/125. Valid Palindrome.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-03","start":"2026-11-03","last":"2026-11-03","earlierAc":null},"review":{"level":1,"last":"2026-11-03","due":"2026-11-06","overdue":48,"reason":null},"statusTags":[]},{"num":128,"title":"Longest Consecutive Sequence","difficulty":"medium","folder":"Hash Map 雜湊表","tags":["雜湊表","Set"],"versions":["Hash Map 雜湊表/128. Longest Consecutive Sequence（Medium）.js"],"added":"2026-11-21","newest":"Hash Map 雜湊表/128. Longest Consecutive Sequence（Medium）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-21","start":"2026-11-21","last":"2026-11-21","earlierAc":null},"review":{"level":1,"last":"2026-11-21","due":"2026-11-24","overdue":30,"reason":null},"statusTags":[]},{"num":139,"title":"Word Break","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp"],"versions":["Dynamic Programming 動態規劃/139. Word Break（Medium）.js"],"added":"2026-12-16","newest":"Dynamic Programming 動態規劃/139. Word Break（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-16","start":"2026-12-16","last":"2026-12-16","earlierAc":null},"review":{"level":1,"last":"2026-12-16","due":"2026-12-19","overdue":5,"reason":null},"statusTags":[]},{"num":141,"title":"Linked List Cycle","difficulty":"easy","folder":"Linked List 鏈結串列","tags":["鏈結串列","快慢指針","Set"],"versions":["Linked List 鏈結串列/141. Linked List Cycle（Easy）.js"],"added":"2026-11-30","newest":"Linked List 鏈結串列/141. Linked List Cycle（Easy）.js","account":{"status":"ac","submits":2,"tries":2,"firstTry":false,"ac":"2026-11-30","start":"2026-11-30","last":"2026-11-30","earlierAc":"2024-05-09"},"review":{"level":0,"last":"2026-11-30","due":"2026-12-01","overdue":23,"reason":null},"statusTags":[]},{"num":143,"title":"Reorder List","difficulty":"medium","folder":"Linked List 鏈結串列","tags":["鏈結串列","快慢指針","反轉鏈結串列","dummy節點"],"versions":["Linked List 鏈結串列/143. Reorder List（Medium）.js"],"added":"2026-12-02","newest":"Linked List 鏈結串列/143. Reorder List（Medium）.js","account":{"status":null,"submits":0},"review":{"level":0,"last":"2026-12-02","due":"2026-12-03","overdue":21,"reason":"寫了還沒提交"},"statusTags":[]},{"num":152,"title":"Maximum Product Subarray","difficulty":"medium","folder":"Running Best 一次遍歷維護最佳值","tags":["一次遍歷","Kadane"],"versions":["Running Best 一次遍歷維護最佳值/152. Maximum Product Subarray.js"],"added":"2026-11-17","newest":"Running Best 一次遍歷維護最佳值/152. Maximum Product Subarray.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-17","start":"2026-11-17","last":"2026-11-17","earlierAc":null},"review":{"level":1,"last":"2026-11-17","due":"2026-11-20","overdue":34,"reason":null},"statusTags":[]},{"num":153,"title":"Find Minimum in Rotated Sorted Array","difficulty":"medium","folder":"Binary Search 二分搜尋","tags":["二分搜尋","找左邊界","旋轉陣列"],"versions":["Binary Search 二分搜尋/153. Find Minimum in Rotated Sorted Array（Medium）.js"],"added":"2026-11-20","newest":"Binary Search 二分搜尋/153. Find Minimum in Rotated Sorted Array（Medium）.js","account":{"status":"ac","submits":3,"tries":3,"firstTry":false,"ac":"2026-11-20","start":"2026-11-20","last":"2026-11-20","earlierAc":null},"review":{"level":0,"last":"2026-11-20","due":"2026-11-21","overdue":33,"reason":null},"statusTags":[]},{"num":198,"title":"House Robber","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp","滾動變數"],"versions":["Dynamic Programming 動態規劃/198. House Robber（Medium）.js"],"added":"2026-12-03","newest":"Dynamic Programming 動態規劃/198. House Robber（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-04","start":"2026-12-04","last":"2026-12-04","earlierAc":null},"review":{"level":1,"last":"2026-12-04","due":"2026-12-07","overdue":17,"reason":null},"statusTags":[]},{"num":200,"title":"Number of Islands","difficulty":"medium","folder":"Grid BFS 島嶼問題","tags":["網格BFS","BFS","原地標記"],"versions":["Grid BFS 島嶼問題/200. Number of Islands(Medium).js"],"added":"2026-11-14","newest":"Grid BFS 島嶼問題/200. Number of Islands(Medium).js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-14","start":"2026-11-14","last":"2026-11-14","earlierAc":null},"review":{"level":1,"last":"2026-11-14","due":"2026-11-17","overdue":37,"reason":null},"statusTags":[]},{"num":206,"title":"Reverse Linked List","difficulty":"easy","folder":"Linked List 鏈結串列","tags":["鏈結串列","反轉鏈結串列"],"versions":["Linked List 鏈結串列/206. Reverse Linked List（Easy）.js"],"added":"2026-11-29","newest":"Linked List 鏈結串列/206. Reverse Linked List（Easy）.js","account":{"status":"ac","submits":2,"tries":2,"firstTry":false,"ac":"2026-11-30","start":"2026-11-30","last":"2026-11-30","earlierAc":"2022-05-09"},"review":{"level":0,"last":"2026-11-30","due":"2026-12-01","overdue":23,"reason":null},"statusTags":[]},{"num":213,"title":"House Robber II","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp"],"versions":["Dynamic Programming 動態規劃/213. House Robber II（Medium）.js"],"added":"2026-12-04","newest":"Dynamic Programming 動態規劃/213. House Robber II（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-04","start":"2026-12-04","last":"2026-12-04","earlierAc":null},"review":{"level":1,"last":"2026-12-04","due":"2026-12-07","overdue":17,"reason":null},"statusTags":[]},{"num":224,"title":"Basic Calculator","difficulty":"hard","folder":"Stack 堆疊","tags":["堆疊","巢狀括號"],"versions":["Stack 堆疊/224. Basic Calculator（Hard）.js"],"added":"2026-12-16","newest":"Stack 堆疊/224. Basic Calculator（Hard）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-12-16","start":"2026-12-16","last":"2026-12-16","earlierAc":null},"review":{"level":1,"last":"2026-12-16","due":"2026-12-19","overdue":5,"reason":null},"statusTags":[]},{"num":226,"title":"Invert Binary Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","遞迴"],"versions":["Binary Tree 二元樹/226. Invert Binary Tree（Easy）.js"],"added":"2026-11-11","newest":"Binary Tree 二元樹/226. Invert Binary Tree（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-11","start":"2026-11-11","last":"2026-11-11","earlierAc":null},"review":{"level":1,"last":"2026-11-11","due":"2026-11-14","overdue":40,"reason":null},"statusTags":[]},{"num":234,"title":"Palindrome Linked List","difficulty":"easy","folder":"Linked List 鏈結串列","tags":["鏈結串列","快慢指針","反轉鏈結串列"],"versions":["Linked List 鏈結串列/234. Palindrome Linked List（Easy）.js"],"added":"2026-12-02","newest":"Linked List 鏈結串列/234. Palindrome Linked List（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-02","start":"2026-12-02","last":"2026-12-02","earlierAc":null},"review":{"level":1,"last":"2026-12-02","due":"2026-12-05","overdue":19,"reason":null},"statusTags":[]},{"num":278,"title":"First Bad Version","difficulty":"easy","folder":"Binary Search 二分搜尋","tags":["二分搜尋","找左邊界"],"versions":["Binary Search 二分搜尋/278. First Bad Version（Easy）.js"],"added":"2026-11-18","newest":"Binary Search 二分搜尋/278. First Bad Version（Easy）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-18","start":"2026-11-18","last":"2026-11-18","earlierAc":null},"review":{"level":1,"last":"2026-11-18","due":"2026-11-21","overdue":33,"reason":null},"statusTags":[]},{"num":283,"title":"Move Zeroes","difficulty":"easy","folder":"Two Pointers 雙指針","tags":["雙指針","讀寫指針"],"versions":["Two Pointers 雙指針/283. Move Zeroes.js"],"added":"2026-11-04","newest":"Two Pointers 雙指針/283. Move Zeroes.js","account":{"status":"ac","submits":3,"tries":1,"firstTry":true,"ac":"2026-11-04","start":"2026-11-04","last":"2026-11-04","earlierAc":null},"review":{"level":1,"last":"2026-11-04","due":"2026-11-07","overdue":47,"reason":null},"statusTags":[]},{"num":300,"title":"Longest Increasing Subsequence","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp","二分搜尋","找左邊界"],"versions":["Dynamic Programming 動態規劃/300. Longest Increasing Subsequence（Medium）.js"],"added":"2026-12-12","newest":"Dynamic Programming 動態規劃/300. Longest Increasing Subsequence（Medium）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-12-12","start":"2026-12-12","last":"2026-12-12","earlierAc":null},"review":{"level":1,"last":"2026-12-12","due":"2026-12-15","overdue":9,"reason":null},"statusTags":[]},{"num":303,"title":"Range Sum Query - Immutable","difficulty":"easy","folder":"Prefix Sum 前綴和","tags":["前綴和"],"versions":["Prefix Sum 前綴和/303. Range Sum Query - Immutable（Easy）.js"],"added":"2026-11-26","newest":"Prefix Sum 前綴和/303. Range Sum Query - Immutable（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-26","start":"2026-11-26","last":"2026-11-26","earlierAc":"2024-09-12"},"review":{"level":1,"last":"2026-11-26","due":"2026-11-29","overdue":25,"reason":null},"statusTags":[]},{"num":322,"title":"Coin Change","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp"],"versions":["Dynamic Programming 動態規劃/322. Coin Change（Medium）.js"],"added":"2026-12-05","newest":"Dynamic Programming 動態規劃/322. Coin Change（Medium）.js","account":{"status":"ac","submits":6,"tries":2,"firstTry":false,"ac":"2026-12-05","start":"2026-12-05","last":"2026-12-05","earlierAc":null},"review":{"level":0,"last":"2026-12-05","due":"2026-12-06","overdue":18,"reason":null},"statusTags":[]},{"num":394,"title":"Decode String","difficulty":"medium","folder":"Stack 堆疊","tags":["堆疊","雙堆疊","巢狀括號","遞迴"],"versions":["Stack 堆疊/394. Decode String-renew1.js","Stack 堆疊/394. Decode String.js","Stack 堆疊/394. Decode String(recursive).js"],"added":"2026-11-07","newest":"Stack 堆疊/394. Decode String-renew1.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-07","start":"2026-11-07","last":"2026-11-07","earlierAc":null},"review":{"level":1,"last":"2026-11-07","due":"2026-11-10","overdue":44,"reason":null},"statusTags":[]},{"num":518,"title":"Coin Change II","difficulty":"medium","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp"],"versions":["Dynamic Programming 動態規劃/518. Coin Change II（Medium）.js"],"added":"2026-12-10","newest":"Dynamic Programming 動態規劃/518. Coin Change II（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-12","start":"2026-12-12","last":"2026-12-12","earlierAc":null},"review":{"level":1,"last":"2026-12-12","due":"2026-12-15","overdue":9,"reason":null},"statusTags":[]},{"num":543,"title":"Diameter of Binary Tree","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","遞迴","後序遍歷"],"versions":["Binary Tree 二元樹/543. Diameter of Binary Tree（Easy）.js"],"added":"2026-11-29","newest":"Binary Tree 二元樹/543. Diameter of Binary Tree（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-29","start":"2026-11-29","last":"2026-11-29","earlierAc":null},"review":{"level":1,"last":"2026-11-29","due":"2026-12-02","overdue":22,"reason":null},"statusTags":[]},{"num":560,"title":"Subarray Sum Equals K","difficulty":"medium","folder":"Prefix Sum 前綴和","tags":["前綴和","Map計數"],"versions":["Prefix Sum 前綴和/560. Subarray Sum Equals K（Medium）.js"],"added":"2026-11-22","newest":"Prefix Sum 前綴和/560. Subarray Sum Equals K（Medium）.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-22","start":"2026-11-22","last":"2026-11-22","earlierAc":null},"review":{"level":1,"last":"2026-11-22","due":"2026-11-25","overdue":29,"reason":null},"statusTags":[]},{"num":563,"title":"Binary Tree Tilt","difficulty":"easy","folder":"Binary Tree 二元樹","tags":["二元樹","遞迴","後序遍歷"],"versions":["Binary Tree 二元樹/563. Binary Tree Tilt（Easy）.js"],"added":"2026-11-29","newest":"Binary Tree 二元樹/563. Binary Tree Tilt（Easy）.js","account":{"status":null,"submits":0},"review":{"level":0,"last":"2026-11-29","due":"2026-11-30","overdue":24,"reason":"寫了還沒提交"},"statusTags":[]},{"num":695,"title":"Max Area of Island","difficulty":"medium","folder":"Grid BFS 島嶼問題","tags":["網格BFS","BFS","原地標記"],"versions":["Grid BFS 島嶼問題/695. Max Area of Island(Medium).js"],"added":"2026-11-14","newest":"Grid BFS 島嶼問題/695. Max Area of Island(Medium).js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-14","start":"2026-11-14","last":"2026-11-14","earlierAc":null},"review":{"level":1,"last":"2026-11-14","due":"2026-11-17","overdue":37,"reason":null},"statusTags":[]},{"num":704,"title":"Binary Search","difficulty":"easy","folder":"Binary Search 二分搜尋","tags":["二分搜尋","精確查找"],"versions":["Binary Search 二分搜尋/704. Binary Search（Easy） copy.js","Binary Search 二分搜尋/704. Binary Search（Easy）.js"],"added":"2026-11-18","newest":"Binary Search 二分搜尋/704. Binary Search（Easy） copy.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-18","start":"2026-11-18","last":"2026-11-18","earlierAc":null},"review":{"level":1,"last":"2026-11-18","due":"2026-11-21","overdue":33,"reason":null},"statusTags":[]},{"num":739,"title":"Daily Temperatures","difficulty":"medium","folder":"Stack 堆疊","tags":["堆疊","單調堆疊"],"versions":["Stack 堆疊/739. Daily Temperatures.js"],"added":"2026-11-06","newest":"Stack 堆疊/739. Daily Temperatures.js","account":{"status":"ac","submits":2,"tries":1,"firstTry":true,"ac":"2026-11-06","start":"2026-11-06","last":"2026-11-06","earlierAc":null},"review":{"level":1,"last":"2026-11-06","due":"2026-11-09","overdue":45,"reason":null},"statusTags":[]},{"num":746,"title":"Min Cost Climbing Stairs","difficulty":"easy","folder":"Dynamic Programming 動態規劃","tags":["動態規劃","一維dp"],"versions":["Dynamic Programming 動態規劃/746. Min Cost Climbing Stairs（Easy）.js"],"added":"2026-12-03","newest":"Dynamic Programming 動態規劃/746. Min Cost Climbing Stairs（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-12-04","start":"2026-12-04","last":"2026-12-04","earlierAc":null},"review":{"level":1,"last":"2026-12-04","due":"2026-12-07","overdue":17,"reason":null},"statusTags":[]},{"num":876,"title":"Middle of the Linked List","difficulty":"easy","folder":"Linked List 鏈結串列","tags":["鏈結串列","快慢指針"],"versions":["Linked List 鏈結串列/876. Middle of the Linked List（Easy）.js"],"added":"2026-11-30","newest":"Linked List 鏈結串列/876. Middle of the Linked List（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-30","start":"2026-11-30","last":"2026-11-30","earlierAc":null},"review":{"level":1,"last":"2026-11-30","due":"2026-12-03","overdue":21,"reason":null},"statusTags":[]},{"num":974,"title":"Subarray Sums Divisible by K","difficulty":"medium","folder":"Prefix Sum 前綴和","tags":["前綴和","Map計數"],"versions":["Prefix Sum 前綴和/974. Subarray Sums Divisible by K（Medium）.js"],"added":"2026-11-23","newest":"Prefix Sum 前綴和/974. Subarray Sums Divisible by K（Medium）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-23","start":"2026-11-23","last":"2026-11-23","earlierAc":null},"review":{"level":1,"last":"2026-11-23","due":"2026-11-26","overdue":28,"reason":null},"statusTags":[]},{"num":1014,"title":"Best Sightseeing Pair","difficulty":"medium","folder":"Running Best 一次遍歷維護最佳值","tags":["一次遍歷","前方最佳值"],"versions":["Running Best 一次遍歷維護最佳值/1014 Best Sightseeing Pair.js"],"added":"2026-11-15","newest":"Running Best 一次遍歷維護最佳值/1014 Best Sightseeing Pair.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-15","start":"2026-11-15","last":"2026-11-15","earlierAc":null},"review":{"level":1,"last":"2026-11-15","due":"2026-11-18","overdue":36,"reason":null},"statusTags":[]},{"num":2016,"title":"Maximum Difference Between Increasing Elements","difficulty":"easy","folder":"Running Best 一次遍歷維護最佳值","tags":["一次遍歷","前方最佳值"],"versions":["Running Best 一次遍歷維護最佳值/2016. Maximum Difference Between Increasing Elements（Easy）.js"],"added":"2026-11-17","newest":"Running Best 一次遍歷維護最佳值/2016. Maximum Difference Between Increasing Elements（Easy）.js","account":{"status":"ac","submits":1,"tries":1,"firstTry":true,"ac":"2026-11-17","start":"2026-11-17","last":"2026-11-17","earlierAc":null},"review":{"level":1,"last":"2026-11-17","due":"2026-11-20","overdue":34,"reason":null},"statusTags":[]}],"account":{"syncedAt":"2026-12-24","totalSubmits":369,"totalAc":90,"days":{"2026-12-24":{"n":6,"ac":2},"2026-12-23":{"n":3,"ac":3},"2026-12-22":{"n":1,"ac":1},"2026-12-16":{"n":3,"ac":3},"2026-12-12":{"n":3,"ac":3},"2026-12-05":{"n":8,"ac":6},"2026-12-04":{"n":4,"ac":4},"2026-12-03":{"n":1,"ac":1},"2026-12-02":{"n":1,"ac":1},"2026-12-01":{"n":1,"ac":1},"2026-11-30":{"n":8,"ac":5},"2026-11-29":{"n":2,"ac":2},"2026-11-28":{"n":1,"ac":1},"2026-11-27":{"n":3,"ac":3},"2026-11-26":{"n":1,"ac":1},"2026-11-23":{"n":1,"ac":1},"2026-11-22":{"n":2,"ac":2},"2026-11-21":{"n":3,"ac":3},"2026-11-20":{"n":4,"ac":2},"2026-11-19":{"n":1,"ac":1},"2026-11-18":{"n":5,"ac":5},"2026-11-17":{"n":2,"ac":2},"2026-11-16":{"n":1,"ac":1},"2026-11-15":{"n":1,"ac":1},"2026-11-14":{"n":2,"ac":2},"2026-11-13":{"n":2,"ac":2},"2026-11-12":{"n":2,"ac":2},"2026-11-11":{"n":3,"ac":3},"2026-11-09":{"n":4,"ac":4},"2026-11-07":{"n":2,"ac":2},"2026-11-06":{"n":2,"ac":2},"2026-11-04":{"n":3,"ac":3},"2026-11-03":{"n":3,"ac":3},"2026-10-17":{"n":3,"ac":3}},"acNoLocal":[{"num":1,"title":"Two Sum","difficulty":"easy","last":"2023-09-11"},{"num":2,"title":"Add Two Numbers","difficulty":"medium","last":"2021-05-07"},{"num":3,"title":"Longest Substring Without Repeating Characters","difficulty":"medium","last":"2025-06-29"},{"num":4,"title":"Median of Two Sorted Arrays","difficulty":"hard","last":"2020-10-13"},{"num":5,"title":"Longest Palindromic Substring","difficulty":"medium","last":"2021-05-26"},{"num":6,"title":"Zigzag Conversion","difficulty":"medium","last":"2021-06-22"},{"num":7,"title":"Reverse Integer","difficulty":"medium","last":"2022-05-25"},{"num":9,"title":"Palindrome Number","difficulty":"easy","last":"2022-06-04"},{"num":11,"title":"Container With Most Water","difficulty":"medium","last":"2022-06-06"},{"num":12,"title":"Integer to Roman","difficulty":"medium","last":"2022-06-09"},{"num":13,"title":"Roman to Integer","difficulty":"easy","last":"2023-03-12"},{"num":14,"title":"Longest Common Prefix","difficulty":"easy","last":"2026-10-17"},{"num":15,"title":"3Sum","difficulty":"medium","last":"2022-07-21"},{"num":16,"title":"3Sum Closest","difficulty":"medium","last":"2022-07-20"},{"num":18,"title":"4Sum","difficulty":"medium","last":"2022-07-20"},{"num":20,"title":"Valid Parentheses","difficulty":"easy","last":"2026-10-17"},{"num":22,"title":"Generate Parentheses","difficulty":"medium","last":"2023-05-29"},{"num":26,"title":"Remove Duplicates from Sorted Array","difficulty":"easy","last":"2023-10-05"},{"num":27,"title":"Remove Element","difficulty":"easy","last":"2022-07-23"},{"num":31,"title":"Next Permutation","difficulty":"medium","last":"2023-05-08"},{"num":45,"title":"Jump Game II","difficulty":"medium","last":"2024-01-30"},{"num":46,"title":"Permutations","difficulty":"medium","last":"2024-04-14"},{"num":55,"title":"Jump Game","difficulty":"medium","last":"2023-10-18"},{"num":66,"title":"Plus One","difficulty":"easy","last":"2022-08-04"},{"num":80,"title":"Remove Duplicates from Sorted Array II","difficulty":"medium","last":"2023-10-06"},{"num":83,"title":"Remove Duplicates from Sorted List","difficulty":"easy","last":"2024-04-29"},{"num":88,"title":"Merge Sorted Array","difficulty":"easy","last":"2024-01-30"},{"num":98,"title":"Validate Binary Search Tree","difficulty":"medium","last":"2024-11-26"},{"num":118,"title":"Pascal's Triangle","difficulty":"easy","last":"2024-04-06"},{"num":122,"title":"Best Time to Buy and Sell Stock II","difficulty":"medium","last":"2023-10-16"},{"num":169,"title":"Majority Element","difficulty":"easy","last":"2023-10-06"},{"num":187,"title":"Repeated DNA Sequences","difficulty":"medium","last":"2024-05-10"},{"num":189,"title":"Rotate Array","difficulty":"medium","last":"2023-10-13"},{"num":217,"title":"Contains Duplicate","difficulty":"easy","last":"2024-04-22"},{"num":274,"title":"H-Index","difficulty":"medium","last":"2024-02-05"},{"num":304,"title":"Range Sum Query 2D - Immutable","difficulty":"medium","last":"2025-10-25"},{"num":500,"title":"Keyboard Row","difficulty":"easy","last":"2023-04-27"},{"num":525,"title":"Contiguous Array","difficulty":"medium","last":"2025-10-19"},{"num":724,"title":"Find Pivot Index","difficulty":"easy","last":"2025-10-28"}],"notacNoLocal":[{"num":8,"title":"String to Integer (atoi)","difficulty":"medium","last":null},{"num":10,"title":"Regular Expression Matching","difficulty":"hard","last":null},{"num":41,"title":"First Missing Positive","difficulty":"hard","last":null}]},"due":[153,563,141,206,143,64,322,121,125,283,739,394,104,100,226,101,49,102,200,695,1014,152,2016,35,278,704,33,128,560,974,303,111,112,110,543,21,876,19,234,70,62,198,213,746,34,300,518,53,139,224]};
+const P = DATA.problems;
+const A = DATA.account;
+const DIFFS = ['easy', 'medium', 'hard'];
+const DN = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+const UNTAGGED = '（未標記）';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const state = { tags: new Set(), diff: null, q: '' };
+const tagsOf = (p) => (p.tags.length ? p.tags : [UNTAGGED]);
+
+const today = new Date(DATA.generated);
+const weekAgo = new Date(today - 6 * 864e5).toISOString().slice(0, 10);
+const allTags = new Set(P.flatMap((p) => p.tags));
+const dc = (d) => P.filter((p) => p.difficulty === d).length;
+document.getElementById('sub').textContent = `${DATA.generated} 產生 · 共 ${P.reduce((n, p) => n + p.versions.length, 0)} 個解題檔`;
+document.getElementById('figs').innerHTML = [
+  [P.length, '題'],
+  [dc('easy'), 'Easy', 'var(--easy)'],
+  [dc('medium'), 'Medium', 'var(--medium)'],
+  [dc('hard'), 'Hard', 'var(--hard)'],
+  [allTags.size, '個標籤'],
+  ...(DATA.account ? [[P.filter((p) => p.account?.firstTry).length, '題一次過']] : []),
+  [P.filter((p) => p.added && p.added >= weekAgo).length, '近 7 天新題'],
+].map(([n, l, c]) => `<div class="fig"><b>${n}</b><span>${c ? `<i style="background:${c}"></i>` : ''}${l}</span></div>`).join('');
+
+const counts = {};
+for (const p of P) for (const t of tagsOf(p)) {
+  counts[t] ||= { easy: 0, medium: 0, hard: 0, none: 0, total: 0 };
+  counts[t][p.difficulty || 'none']++;
+  counts[t].total++;
+}
+const order = Object.keys(counts).sort((a, b) => (a === UNTAGGED) - (b === UNTAGGED) || counts[b].total - counts[a].total || a.localeCompare(b));
+const max = Math.max(1, ...order.map((t) => counts[t].total));
+
+function drawBars() {
+  document.getElementById('bars').innerHTML = order.map((t) => {
+    const c = counts[t];
+    const segs = [...DIFFS, 'none'].filter((d) => c[d]).map((d) => `<span style="width:${(c[d] / max) * 100}%;background:var(--${d})" title="${DN[d] || '未標難度'} ${c[d]}"></span>`).join('');
+    const label = t === UNTAGGED ? t : '#' + t;
+    return `<button class="bar" data-tag="${esc(t)}" aria-pressed="${state.tags.has(t)}"><span class="name">${esc(label)}</span><span class="track">${segs}</span><span class="n">${c.total}</span></button>`;
+  }).join('');
+}
+
+function drawChips() {
+  document.getElementById('dchips').innerHTML = DIFFS.map((d) => `<button class="chip${state.diff === d ? ' on' : ''}" data-diff="${d}">${DN[d]}</button>`).join('');
+}
+
+function drawRows() {
+  const q = state.q.trim().toLowerCase();
+  const rows = P.filter((p) =>
+    [...state.tags].every((t) => tagsOf(p).includes(t)) &&
+    (!state.diff || p.difficulty === state.diff) &&
+    (!q || String(p.num).startsWith(q) || p.title.toLowerCase().includes(q)));
+  document.getElementById('rows').innerHTML = rows.map((p) => `<tr>
+    <td class="num">${p.num}</td>
+    <td data-l=""><span class="t">${p.num}. ${esc(p.title)}</span>${p.versions.length > 1 ? ` <span class="ver">${p.versions.length} 個版本</span>` : ''}<span class="folder">${esc(p.folder)}</span></td>
+    <td><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span></td>
+    <td>${p.tags.length ? p.tags.map((t) => `<button class="tagbtn${state.tags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('') : '<span class="untag">未標記</span>'}</td>
+    ${A ? `<td class="subs">${subCell(p)}</td>` : ''}
+    <td class="rev">${revCell(p)}</td>
+    <td class="date">${p.added || ''}</td></tr>`).join('');
+  document.getElementById('empty').hidden = rows.length > 0;
+  document.getElementById('count').textContent = `${rows.length} / ${P.length} 題`;
+  const sel = [...state.tags].map((t) => (t === UNTAGGED ? t : '#' + t));
+  document.getElementById('listTitle').textContent = sel.length ? sel.join(' + ') : '全部題目';
+  document.getElementById('clear').hidden = !(state.tags.size || state.diff || state.q);
+}
+
+// ---------- 複習（排程在 lib/practice.mjs） ----------
+
+const MAXL = 5;
+const dots = (n) => `<span class="dots" title="熟練度 ${n}/${MAXL}" aria-label="熟練度 ${n}/${MAXL}">${Array.from({ length: MAXL }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+const lateText = (r) => (r.overdue > 0 ? `逾期 ${r.overdue} 天` : r.overdue === 0 ? '今天到期' : `${r.due.slice(5)} 複習`);
+
+function revCell(p) {
+  const r = p.review;
+  return `${dots(r.level)} <span class="${r.overdue >= 0 ? 'late' : 'note'}">${lateText(r)}</span>`;
+}
+
+function drawDue() {
+  const byNum = new Map(P.map((p) => [p.num, p]));
+  const due = DATA.due.map((n) => byNum.get(n));
+  const soon = P.filter((p) => p.review.overdue < 0 && p.review.overdue >= -7).length;
+  if (!due.length) {
+    document.getElementById('dueTitle').textContent = '今天沒有要複習的題目';
+    document.getElementById('dueHint').textContent = `接下來 7 天有 ${soon} 題到期。`;
+    return;
+  }
+  document.getElementById('dueTitle').textContent = `今天複習：${due.length} 題到期`;
+  document.getElementById('dueHint').textContent = '依「逾期天數 ÷ 複習間隔」排序，越前面越該先做。在 Claude Code 說 /review 加題號，會建一份只有題目和測資的新版本。';
+  const top = due.slice(0, 6);
+  document.getElementById('due').innerHTML = top.map((p) => {
+    const r = p.review;
+    return `<div class="card"><span class="t">${p.num}. ${esc(p.title)}</span>
+      <span class="meta"><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span> ${esc(p.folder)}</span>
+      <span class="meta">${dots(r.level)} 上次 ${r.last} · <span class="late">${lateText(r)}</span>${r.reason ? ` · ${esc(r.reason)}` : ''}</span>
+      <code>/review ${p.num}</code></div>`;
+  }).join('');
+  document.getElementById('dueMore').textContent = (due.length > top.length ? `另外還有 ${due.length - top.length} 題到期，在下方表格的「複習」欄看得到。` : '') + `接下來 7 天還有 ${soon} 題到期。`;
+}
+
+function drawMastery() {
+  const groups = {};
+  for (const p of P) (groups[p.folder] ||= []).push(p);
+  const rows = Object.entries(groups).filter(([f]) => f !== '（未歸類）').map(([folder, ps]) => {
+    const withSubs = ps.filter((p) => p.account?.submits);
+    return {
+      folder,
+      n: ps.length,
+      level: ps.reduce((s, p) => s + p.review.level, 0) / ps.length,
+      first: A && withSubs.length ? withSubs.filter((p) => p.account.firstTry).length / withSubs.length : null,
+      due: ps.filter((p) => p.review.overdue >= 0).length,
+    };
+  }).sort((a, b) => a.level - b.level || (a.first ?? 1) - (b.first ?? 1) || a.folder.localeCompare(b.folder));
+  document.getElementById('mastery').innerHTML =
+    `<div class="mrow head"><span>主題</span><span class="mtrack-h">平均熟練度</span><span class="num">一次過</span><span class="num">到期</span><span class="num">題數</span></div>` +
+    rows.map((r) => `<div class="mrow"><span>${esc(r.folder)}</span>
+      <span class="mtrack" title="平均熟練度 ${r.level.toFixed(1)}"><span style="width:${(r.level / MAXL) * 100}%"></span></span>
+      <span class="num">${r.first == null ? '—' : Math.round(r.first * 100) + '%'}</span>
+      <span class="num">${r.due}</span><span class="num">${r.n}</span></div>`).join('');
+}
+
+// ---------- 帳號資料（node lc.js sync） ----------
+
+function subCell(p) {
+  const a = p.account;
+  if (!a) return '';
+  if (!a.submits) return `<span class="note">${a.status === 'ac' ? '帳號已解' : '沒提交過'}</span>`;
+  let html = `${a.submits} 次`;
+  if (a.firstTry) html += '<span class="badge ok">一次過</span>';
+  else if (a.tries) html += `<span class="badge">第 ${a.tries} 次 AC</span>`;
+  else html += '<span class="badge warn">未 AC</span>';
+  if (a.earlierAc) html += `<span class="note"> · ${a.earlierAc.slice(0, 4)} 也解過</span>`;
+  return html;
+}
+
+function drawCalendar() {
+  const DAY = 864e5;
+  const [y, m, d] = DATA.generated.split('-').map(Number);
+  const end = Date.UTC(y, m - 1, d);
+  const start = end - (new Date(end).getUTCDay() + 7 * 25) * DAY; // 26 週，從星期日開始
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
+  const cells = [];
+  const months = [];
+  for (let t = start, i = 0; t <= end; t += DAY, i++) {
+    const key = iso(t);
+    const v = A.days[key] || { n: 0, ac: 0 };
+    const col = Math.floor(i / 7) + 1;
+    if (new Date(t).getUTCDate() === 1) months.push({ col, label: `${new Date(t).getUTCMonth() + 1} 月` });
+    const tip = `${key}：${v.n ? `提交 ${v.n} 次，AC ${v.ac} 次` : '沒有提交'}`;
+    cells.push(`<span class="cell l${level(v.n)}" style="grid-column:${col};grid-row:${(i % 7) + 1}" tabindex="0" data-tip="${tip}" aria-label="${tip}"></span>`);
+  }
+  if (!months.length || months[0].col > 3) months.unshift({ col: 1, label: `${new Date(start).getUTCMonth() + 1} 月` });
+  document.getElementById('cells').innerHTML = cells.join('');
+  document.getElementById('cells').setAttribute('aria-label', '近 26 週每天的提交次數');
+  document.getElementById('months').innerHTML = months.map((mo) => `<span style="grid-column:${mo.col}">${mo.label}</span>`).join('');
+
+  const count = (days) => {
+    let n = 0, active = 0, ac = 0;
+    for (let t = end - (days - 1) * DAY; t <= end; t += DAY) {
+      const v = A.days[iso(t)];
+      if (v) { n += v.n; ac += v.ac; active++; }
+    }
+    return { n, active, ac };
+  };
+  let streak = 0;
+  let t = A.days[iso(end)] ? end : end - DAY; // 今天還沒刷不算斷
+  while (A.days[iso(t)]) { streak++; t -= DAY; }
+  const m30 = count(30);
+  document.getElementById('calstats').innerHTML = [
+    ['連續', `${streak} 天`],
+    ['近 30 天提交', `${m30.n} 次`],
+    ['近 30 天有刷的日子', `${m30.active} 天`],
+    ['帳號已解', `${A.totalAc} 題`],
+  ].map(([l, v]) => `<span>${l} <b>${v}</b></span>`).join('');
+  document.getElementById('calHint').textContent = `帳號資料 ${A.syncedAt} 同步，共 ${A.totalSubmits} 筆提交。滑過格子看當天提交次數。`;
+  document.getElementById('calSec').hidden = false;
+
+  const tipEl = document.getElementById('tip');
+  const show = (e) => {
+    const c = e.target.closest('.cell');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    tipEl.textContent = c.dataset.tip;
+    tipEl.hidden = false;
+    const w = tipEl.offsetWidth;
+    tipEl.style.left = `${Math.max(8, Math.min(window.scrollX + r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8))}px`;
+    tipEl.style.top = `${window.scrollY + r.top - tipEl.offsetHeight - 6}px`;
+  };
+  const hide = () => { tipEl.hidden = true; };
+  const cellsEl = document.getElementById('cells');
+  cellsEl.addEventListener('mouseover', show);
+  cellsEl.addEventListener('focusin', show);
+  cellsEl.addEventListener('mouseleave', hide);
+  cellsEl.addEventListener('focusout', hide);
+}
+
+function drawGaps() {
+  const item = (p, note) => `<li><span class="diff d-${p.difficulty || 'none'}">${DN[p.difficulty] || '—'}</span><span>${p.num}. ${esc(p.title)}</span>${note ? `<span class="note">${esc(note)}</span>` : ''}</li>`;
+  const list = (items, empty) => (items.length ? `<ul>${items.join('')}</ul>` : `<p>${empty}</p>`);
+  const localNotAc = P.filter((p) => p.account && p.account.status !== 'ac');
+  const old = A.acNoLocal;
+  document.getElementById('gaps').innerHTML = `
+    <div class="gap"><h3>repo 有、帳號還沒 AC（${localNotAc.length}）</h3><p>寫完還沒提交，或提交了還沒過。</p>
+      ${list(localNotAc.map((p) => item(p, p.account.status === 'notac' ? '試過未通過' : '沒提交過')), '都 AC 了')}</div>
+    <div class="gap"><h3>帳號試過未通過（${A.notacNoLocal.length}）</h3><p>LeetCode 上試過但沒過，repo 裡也沒有檔案。</p>
+      ${list(A.notacNoLocal.map((p) => item(p)), '沒有')}</div>
+    <div class="gap"><h3>帳號解過、repo 沒有（${old.length}）</h3><p>以前在 LeetCode 上解過，想重刷可以用 /new-problem 開題。</p>
+      ${old.length ? `<details><summary>展開 ${old.length} 題</summary>${list(old.map((p) => item(p, p.last ? `${p.last.slice(0, 4)} 解過` : '')), '')}</details>` : '<p>沒有</p>'}</div>`;
+  document.getElementById('gapHint').textContent = '比對 LeetCode 帳號的解題狀態和這個 repo 裡的檔案。';
+  document.getElementById('gapSec').hidden = false;
+}
+
+function render() { drawBars(); drawChips(); drawRows(); }
+
+document.addEventListener('click', (e) => {
+  const tagEl = e.target.closest('[data-tag]');
+  const diffEl = e.target.closest('[data-diff]');
+  if (tagEl) {
+    const t = tagEl.dataset.tag;
+    state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t);
+    render();
+  } else if (diffEl) {
+    state.diff = state.diff === diffEl.dataset.diff ? null : diffEl.dataset.diff;
+    render();
+  } else if (e.target.id === 'clear') {
+    state.tags.clear(); state.diff = null; state.q = '';
+    document.getElementById('q').value = '';
+    render();
+  }
+});
+document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; drawRows(); });
+drawDue();
+drawMastery();
+if (A) {
+  document.getElementById('subTh').hidden = false;
+  drawCalendar();
+  drawGaps();
+}
+render();
+}
+</script>

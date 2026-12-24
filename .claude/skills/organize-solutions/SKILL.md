@@ -98,7 +98,10 @@ node .claude/skills/organize-solutions/build-report.mjs . --check
 ```bash
 node lc.js sync
 node .claude/skills/organize-solutions/build-report.mjs . --out <scratchpad>/practice-report.html
+cp <scratchpad>/practice-report.html docs/index.html
 ```
+
+`docs/index.html` 是 GitHub Pages 版（Pages 從 `main` 的 `/docs` 發佈，網址 https://curt6815463.github.io/leetcode/），每次產生報告都要一起更新；他 commit、push 之後線上版才會更新。
 
 `sync` 把帳號的解題狀態和提交紀錄存到 `.lc/`（只抓上次之後的新提交，幾秒就好）。報告會多出今天該複習的題目、主題熟練度、提交日曆、每題提交次數（一次過、第幾次 AC），以及「帳號和 repo 對照」：repo 有但還沒 AC、帳號試過未通過、帳號解過但 repo 沒有。
 
